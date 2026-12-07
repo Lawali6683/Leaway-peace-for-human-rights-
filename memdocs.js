@@ -1,0 +1,71 @@
+async function drawMemCert(c, m) {
+  const x = c.getContext("2d"), W = c.width = 1400, H = c.height = 990;
+  const g = await Promise.all([cdImg(CD_IM + "ZezHyKS.png"), cdImg(CD_IM + "dcCILRQ.jpeg"), cdImg(CD_IM + "Ltvciaq.png"), cdImg(CD_IM + "wILMG3V.png"), cdImg(CD_IM + "0lSFlSi.png")]);
+  const fit = (i, cx, cy, s, a, mo) => { if (!i) return; const r = Math.min(s / i.width, s / i.height); x.globalAlpha = a || 1; x.globalCompositeOperation = mo || "source-over"; x.drawImage(i, cx - i.width * r / 2, cy - i.height * r / 2, i.width * r, i.height * r); x.globalAlpha = 1; x.globalCompositeOperation = "source-over" };
+  const tx = (t, y, f, col) => { x.font = f; x.fillStyle = col || "#13201a"; x.fillText(t, W / 2, y, 1150) };
+  x.fillStyle = "#fff"; x.fillRect(0, 0, W, H);
+  fit(g[3] || g[0], W / 2, H / 2, 700, .13);
+  x.strokeStyle = "#0b4a2e"; x.lineWidth = 6; x.strokeRect(40, 40, W - 80, H - 80);
+  x.strokeStyle = "#8dc63f"; x.lineWidth = 10; x.strokeRect(62, 62, W - 124, H - 124);
+  x.strokeStyle = "#b8932f"; x.lineWidth = 2; x.strokeRect(78, 78, W - 156, H - 156);
+  fit(g[0] || g[1], 210, 190, 150); fit(g[1], W - 210, 190, 150);
+  x.textAlign = "center";
+  tx("LEADWAY PEACE FOUNDATION", 150, "700 30px Georgia", "#0b4a2e");
+  tx("FOR HUMAN RIGHTS AID INTERNATIONAL (LPFHRA)", 188, "700 25px Georgia", "#0b4a2e");
+  tx("Global HQ: Block 9A Dantata House, opp. Tijjani Hashim Underpass, Katsina Road, Kano State, Nigeria", 222, "16px Georgia", "#c4161c");
+  tx("CAC Reg. No. 7373969  |  UNV No. 086037  |  leadwayhumanrights@gmail.com", 246, "16px Georgia", "#5a665f");
+  tx("HUMAN RIGHTS", 318, "800 66px system-ui,sans-serif");
+  tx(m.position ? "Certificate of Appointment" : "Certificate of Membership", 372, "italic 700 36px Georgia", "#c4161c");
+  tx("This certificate is proudly presented to", 420, "italic 24px Georgia");
+  tx((m.name || "").toUpperCase(), 500, "italic 700 64px Georgia", "#0b4a2e");
+  x.strokeStyle = "#13201a"; x.lineWidth = 2; x.beginPath(); x.moveTo(220, 522); x.lineTo(W - 220, 522); x.stroke();
+  if (m.position) tx(m.position.toUpperCase(), 574, "700 36px Georgia");
+  x.font = "22px Georgia"; x.fillStyle = "#13201a";
+  const L = ["Having completed registration and undertaken to follow the Code of Ethics and the Rules", "and Practices of the Organization, is recorded as an Affiliated Member of the Foundation.", "Member code: " + m.code];
+  L.forEach((t, i) => x.fillText(t, W / 2, 624 + i * 32, 1100));
+  tx(m.valid ? "Status: Confirmed. Valid until " + new Date(m.valid).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "Status: Pending confirmation by LPFHRA", 740, "700 22px Georgia", m.valid ? "#0b4a2e" : "#c4161c");
+  tx("Congratulations", 790, "italic 700 34px Georgia", "#c4161c");
+  x.textAlign = "left"; x.font = "700 26px Georgia"; x.fillStyle = "#13201a"; x.fillText(new Date(m.date || Date.now()).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }), 140, 880);
+  x.beginPath(); x.moveTo(130, 892); x.lineTo(420, 892); x.stroke(); x.font = "20px Georgia"; x.fillText("Date", 250, 918);
+  x.textAlign = "center";
+  if (window.QRCode) { try { const q = document.createElement("div"); new QRCode(q, { text: CD_SITE + "/id?code=" + encodeURIComponent(m.code), width: 130, height: 130 }); const k = q.querySelector("canvas"); if (k) x.drawImage(k, W / 2 - 65, 810, 130, 130) } catch (z) { } }
+  x.font = "14px Georgia"; x.fillText("Scan to verify", W / 2, 956);
+  fit(g[4], 1090, 860, 190, .95, "multiply"); fit(g[2], 1090, 852, 130, 1, "multiply");
+  x.beginPath(); x.moveTo(930, 900); x.lineTo(1250, 900); x.stroke();
+  x.font = "700 19px Georgia"; x.fillText("Authorized Signature", 1090, 926);
+  x.font = "15px Georgia"; x.fillText("Amb. Lawal Haruna Gusau, National President", 1090, 948, 330);
+}
+async function drawAgreement(c, m) {
+  const x = c.getContext("2d"), W = c.width = 1000, H = c.height = 1414;
+  const g = await Promise.all([cdImg(CD_IM + "ZezHyKS.png"), cdImg(CD_IM + "dcCILRQ.jpeg"), cdImg(CD_IM + "Ltvciaq.png"), cdImg(CD_IM + "wILMG3V.png"), cdImg(CD_IM + "0lSFlSi.png"), m.photo ? cdImg(m.photo) : Promise.resolve(null)]);
+  const fit = (i, cx, cy, s, a, mo) => { if (!i) return; const r = Math.min(s / i.width, s / i.height); x.globalAlpha = a || 1; x.globalCompositeOperation = mo || "source-over"; x.drawImage(i, cx - i.width * r / 2, cy - i.height * r / 2, i.width * r, i.height * r); x.globalAlpha = 1; x.globalCompositeOperation = "source-over" };
+  x.fillStyle = "#fff"; x.fillRect(0, 0, W, H);
+  fit(g[3] || g[0], W / 2, H / 2, 640, .1);
+  x.strokeStyle = "#0b4a2e"; x.lineWidth = 5; x.strokeRect(30, 30, W - 60, H - 60);
+  fit(g[0] || g[1], 120, 120, 110);
+  x.textAlign = "center"; x.fillStyle = "#0b4a2e"; x.font = "700 24px Georgia"; x.fillText("LEADWAY PEACE FOUNDATION FOR", 480, 90); x.fillText("HUMAN RIGHTS AID INTERNATIONAL (LPFHRA)", 480, 124);
+  x.font = "16px Georgia"; x.fillStyle = "#5a665f"; x.fillText("CAC Reg. 7373969 | UNV No. 086037 | leadwayhumanrights@gmail.com", 480, 152, 700);
+  x.fillStyle = "#e9efe3"; x.fillRect(800, 60, 150, 180); x.strokeStyle = "#0b4a2e"; x.lineWidth = 3; x.strokeRect(800, 60, 150, 180);
+  if (g[5]) { const r = Math.max(144 / g[5].width, 174 / g[5].height); x.save(); x.beginPath(); x.rect(803, 63, 144, 174); x.clip(); x.drawImage(g[5], 875 - g[5].width * r / 2, 150 - g[5].height * r / 2, g[5].width * r, g[5].height * r); x.restore() }
+  x.fillStyle = "#13201a"; x.font = "700 34px Georgia"; x.fillText("MEMBERSHIP AGREEMENT", 480, 215);
+  x.textAlign = "left"; x.font = "19px Georgia";
+  let y = 285;
+  const P = (t, b) => { x.font = (b ? "700 " : "") + "19px Georgia"; y = idWrap(x, t, 70, y, 860, 25) + (b ? 30 : 36) };
+  P("This agreement is between Leadway Peace Foundation for Human Rights Aid International (LPFHRA) and " + m.name + " (ID " + m.code + ").");
+  P("Rights of the member", 1);
+  ["1. Receive an LPFHRA member ID card and certificate once the registration is confirmed.", "2. Take part in training, programmes and meetings of the Foundation.", "3. Receive guidance, referrals and support within the Foundation's lawful mandate."].forEach(t => P(t));
+  P("Duties of the member", 1);
+  ["4. Obey the laws of the country, the Foundation's Constitution and Code of Conduct.", "5. Promote peace, dignity and human rights without violence, threats or discrimination.", "6. Never claim police, judicial, government or diplomatic powers, and never arrest, detain or punish anyone in the Foundation's name.", "7. Protect the confidential information and personal data of victims, witnesses and families.", "8. Report cases through proper channels and refer serious crimes to the proper authorities.", "9. Never take money for bail, court victories or special treatment. Account for all money received for the Foundation.", "10. Do not use the Foundation's name, logo or ID card for personal gain or political campaigns.", "11. Return the ID card when asked or when membership ends."].forEach(t => P(t));
+  P("Duties of the Foundation", 1);
+  P("12. Treat every member fairly and keep their data safe. Any ID card can be checked on the Foundation's verification page.");
+  P("Suspension", 1);
+  P("13. Membership may be suspended or ended if this agreement is broken.");
+  P("I have read and understood this agreement and I agree to follow it.", 1);
+  const by = Math.max(y + 40, 1200);
+  x.strokeStyle = "#13201a"; x.lineWidth = 2;
+  x.beginPath(); x.moveTo(70, by); x.lineTo(380, by); x.stroke(); x.beginPath(); x.moveTo(70, by + 70); x.lineTo(380, by + 70); x.stroke();
+  x.font = "17px Georgia"; x.fillStyle = "#13201a"; x.fillText("Member signature: " + m.name, 70, by + 26, 330); x.fillText("Date", 70, by + 96);
+  fit(g[4], 740, by - 30, 170, .95, "multiply"); fit(g[2], 740, by - 38, 120, 1, "multiply");
+  x.beginPath(); x.moveTo(600, by + 10); x.lineTo(900, by + 10); x.stroke();
+  x.textAlign = "center"; x.font = "700 17px Georgia"; x.fillText("Authorized Signature", 750, by + 34); x.font = "14px Georgia"; x.fillText("Amb. Lawal Haruna Gusau, National President", 750, by + 56, 300);
+}

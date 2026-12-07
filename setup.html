@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin setup | LPFHRA</title>
+<link rel="stylesheet" href="index.css">
+<link rel="stylesheet" href="lean.css">
+</head>
+<body>
+<header id="h"></header>
+<main id="app">
+<h1>Create admin accounts</h1>
+<p>Use this once. It creates the admin accounts listed in the database. If an account already exists, its password is reset.</p>
+<label class="fld">Setup key<span class="pw"><input id="sk" type="password" autocomplete="off"><button type="button" id="eye" aria-label="Show">&#128065;&#65039;</button></span></label>
+<button class="go" id="go">Create admin accounts</button>
+<div id="out"></div>
+<p class="nt">When finished, delete SETUP_KEY and ADMIN_PASSWORD from Cloudflare and delete this page.</p>
+</main>
+<script src="index.js"></script>
+<script>
+document.getElementById("eye").onclick = function () { var i = document.getElementById("sk"); i.type = i.type === "password" ? "text" : "password" };
+document.getElementById("go").onclick = async function () {
+  var o = document.getElementById("out");
+  o.innerHTML = "<p>Working...</p>";
+  try {
+    var r = await fetch("/api/setup-admins", { method: "POST", headers: { "x-setup-key": document.getElementById("sk").value } });
+    var d = await r.json();
+    o.innerHTML = r.ok ? d.results.map(function (x) { return '<div class="rq g"><b>' + x.email + '</b><p>' + x.result + '</p></div>' }).join("") : '<p class="er">' + (d.error || "Failed") + '</p>';
+  } catch (e) { o.innerHTML = '<p class="er">Could not reach the server.</p>' }
+};
+</script>
+</body>
+</html>
