@@ -4,31 +4,72 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Admin setup | LPFHRA</title>
+<title>Admin register | LPFHRA</title>
 <link rel="stylesheet" href="index.css">
 <link rel="stylesheet" href="lean.css">
 </head>
 <body>
 <header id="h"></header>
 <main id="app">
-<h1>Create admin accounts</h1>
-<p>Use this once. It creates the admin accounts listed in the database. If an account already exists, its password is reset.</p>
-<label class="fld">Setup key<span class="pw"><input id="sk" type="password" autocomplete="off"><button type="button" id="eye" aria-label="Show">&#128065;&#65039;</button></span></label>
-<button class="go" id="go">Create admin accounts</button>
+<h1>Admin register</h1>
+<p>Create an admin account. If the email already has an account, its password is updated.</p>
+<form id="rf">
+<label class="fld">Full name<input id="fn" type="text" autocomplete="name" required></label>
+<label class="fld">Email<input id="em" type="email" autocomplete="email" required></label>
+<label class="fld">Password<span class="pw"><input id="pw" type="password" autocomplete="new-password" minlength="8" required><button type="button" id="eye" aria-label="Show password">&#128065;&#65039;</button></span></label>
+<label class="fld">Confirm password<span class="pw"><input id="cp" type="password" autocomplete="new-password" minlength="8" required><button type="button" id="eye2" aria-label="Show password">&#128065;&#65039;</button></span></label>
+<label class="fld">Setup key<input id="sk" type="password" autocomplete="off" required></label>
+<button class="go" type="submit" id="go">Submit</button>
+</form>
 <div id="out"></div>
-<p class="nt">When finished, delete SETUP_KEY and ADMIN_PASSWORD from Cloudflare and delete this page.</p>
+<p class="nt">After creating all admins, delete SETUP_KEY from Cloudflare and delete this page.</p>
 </main>
 <script src="index.js"></script>
 <script>
-document.getElementById("eye").onclick = function () { var i = document.getElementById("sk"); i.type = i.type === "password" ? "text" : "password" };
-document.getElementById("go").onclick = async function () {
-  var o = document.getElementById("out");
+function toggle(btnId, inputId) {
+  document.getElementById(btnId).onclick = function () {
+    var i = document.getElementById(inputId);
+    var show = i.type === "password";
+    i.type = show ? "text" : "password";
+    this.innerHTML = show ? "&#128584;" : "&#128065;&#65039;";
+    this.setAttribute("aria-label", show ? "Hide password" : "Show password");
+  };
+}
+toggle("eye", "pw");
+toggle("eye2", "cp");
+
+function esc(s) { var d = document.createElement("div"); d.textContent = s; return d.innerHTML }
+
+document.getElementById("rf").onsubmit = async function (ev) {
+  ev.preventDefault();
+  var o = document.getElementById("out"), go = document.getElementById("go");
+  var pw = document.getElementById("pw").value, cp = document.getElementById("cp").value;
+  if (pw.length < 8) { o.innerHTML = '<p class="er">Password must be at least 8 characters.</p>'; return }
+  if (pw !== cp) { o.innerHTML = '<p class="er">Passwords do not match.</p>'; return }
+  go.disabled = true;
   o.innerHTML = "<p>Working...</p>";
   try {
-    var r = await fetch("/api/setup-admins", { method: "POST", headers: { "x-setup-key": document.getElementById("sk").value } });
+    var r = await fetch("/api/setup-admins", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-setup-key": document.getElementById("sk").value },
+      body: JSON.stringify({
+        name: document.getElementById("fn").value,
+        email: document.getElementById("em").value,
+        password: pw,
+        confirm: cp
+      })
+    });
     var d = await r.json();
-    o.innerHTML = r.ok ? d.results.map(function (x) { return '<div class="rq g"><b>' + x.email + '</b><p>' + x.result + '</p></div>' }).join("") : '<p class="er">' + (d.error || "Failed") + '</p>';
-  } catch (e) { o.innerHTML = '<p class="er">Could not reach the server.</p>' }
+    if (r.ok) {
+      o.innerHTML = '<div class="rq g"><b>' + esc(document.getElementById("em").value) + '</b><p>' + esc(d.message) + '</p></div>';
+      document.getElementById("rf").reset();
+    } else {
+      o.innerHTML = '<p class="er">' + esc(d.error || "Failed") + '</p>';
+    }
+  } catch (e) {
+    o.innerHTML = '<p class="er">Could not reach the server.</p>';
+  }
+  go.disabled = false;
 };
 </script>
 </body>
