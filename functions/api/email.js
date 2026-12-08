@@ -38,7 +38,32 @@ export async function onRequestPost({ request, env }) {
     const r = await fetch(`${c.base}/rest/v1/members?code=eq.${encodeURIComponent(code)}&select=full_name,email&limit=1`, { headers: c.h })
     const rows = r.ok ? await r.json() : []
     if (!rows.length || rows[0].email.toLowerCase() !== email) return J({ error: 'This email does not match the registration.' }, 403)
-    const s = await send(c, { from: c.from, to: [email], subject: 'Your LPFHRA member documents', html: wrap(`<p>Dear ${esc(rows[0].full_name)},</p><p>Your member code is <b>${esc(code)}</b>. Your ID card, certificate and agreement are attached as PDF files.</p><p>Your ID card becomes valid after LPFHRA confirms your registration.</p>`), attachments: files.map(f => ({ filename: f.name, content: f.content })) })
+    const s = await send(c, { from: c.from, to: [email], subject: b.update === true ? 'Your updated LPFHRA documents' : 'Your LPFHRA member documents', html: wrap(b.update === true ? `<p>Dear ${esc(rows[0].full_name)},</p><p>Your details or position have been updated. Your new ID card and certificate are attached. Please use these new copies. Your member code is <b>${esc(code)}</b>.</p>` : `<p>Dear ${esc(rows[0].full_name)},</p><p>Your member code is <b>${esc(code)}</b>. Your ID card, certificate and agreement are attached as PDF files.</p><p>Your ID card becomes valid after LPFHRA confirms your registration.</p>`), attachments: files.map(f => ({ filename: f.name, content: f.content })) })
+    return s.ok ? J({ ok: true }) : J({ error: 'The email could not be sent.' }, 502)
+  }
+
+  if (b.action === 'notify') {
+    if (!(await adminOf(request, c))) return J({ error: 'Not allowed.' }, 403)
+    const code = String(b.code || ''), subject = String(b.subject || '').trim().slice(0, 150), msg = String(b.message || '').trim().slice(0, 3000)
+    if (!/^LPFHRA\/\d{4,}\/[A-Z]{3,5}\/[A-Z]{3}$/.test(code) || subject.length < 3 || msg.length < 3) return J({ error: 'Add the member code, a subject and a message.' }, 400)
+    const r = await fetch(`${c.base}/rest/v1/members?code=eq.${encodeURIComponent(code)}&select=email,full_name&limit=1`, { headers: c.h })
+    const rows = r.ok ? await r.json() : []
+    if (!rows.length) return J({ error: 'Member not found.' }, 404)
+    const s = await send(c, { from: c.from, to: [rows[0].email], subject, html: wrap(`<p>Dear ${esc(rows[0].full_name)},</p><p>${esc(msg).replace(/\n/g, '<br>')}</p>`) })
+    return s.ok ? J({ ok: true }) : J({ error: 'The email could not be sent.' }, 502)
+  }
+
+  if (b.action === 'adminDocs') {
+    if (!(await adminOf(request, c))) return J({ error: 'Not allowed.' }, 403)
+    const code = String(b.code || '')
+    if (!/^LPFHRA\/\d{4,}\/[A-Z]{3,5}\/[A-Z]{3}$/.test(code)) return J({ error: 'Invalid code.' }, 400)
+    const files = Array.isArray(b.files) ? b.files.slice(0, 3) : []
+    if (!files.length || files.some(f => !/^[\w .-]{1,60}\.pdf$/.test(f.name || '') || typeof f.content !== 'string' || f.content.length > 4000000)) return J({ error: 'Invalid files.' }, 400)
+    const r = await fetch(`${c.base}/rest/v1/members?code=eq.${encodeURIComponent(code)}&select=full_name,email&limit=1`, { headers: c.h })
+    const rows = r.ok ? await r.json() : []
+    if (!rows.length) return J({ error: 'Member not found.' }, 404)
+    const note = esc(String(b.note || '').slice(0, 500)).replace(/\n/g, '<br>')
+    const s = await send(c, { from: c.from, to: [rows[0].email], subject: 'Your updated LPFHRA documents', html: wrap(`<p>Dear ${esc(rows[0].full_name)},</p><p>${note || 'Your membership details have been updated.'}</p><p>Your member code is <b>${esc(code)}</b>. Your new ID card and certificate are attached. Please use them from now on. Anyone can check your ID card at the Foundation website.</p>`), attachments: files.map(f => ({ filename: f.name, content: f.content })) })
     return s.ok ? J({ ok: true }) : J({ error: 'The email could not be sent.' }, 502)
   }
 
@@ -61,5 +86,17 @@ export async function onRequestPost({ request, env }) {
     return J({ ok: true, sent, total: rows.length })
   }
 
+  if (b.action === 'position') {
+    if (!(await adminOf(request, c))) return J({ error: 'Not allowed.' }, 403)
+    const code = String(b.code || '')
+    if (!/^LPFHRA\/\d{4,}\/[A-Z]{3,5}\/[A-Z]{3}$/.test(code)) return J({ error: 'Invalid code.' }, 400)
+    const r = await fetch(`${c.base}/rest/v1/members?code=eq.${encodeURIComponent(code)}&select=full_name,email,position&limit=1`, { headers: c.h })
+    const rows = r.ok ? await r.json() : []
+    if (!rows.length) return J({ error: 'Member not found.' }, 404)
+    const link = `${new URL(request.url).origin}/id?code=${encodeURIComponent(code)}`
+    const pos = rows[0].position ? `Your position is now: <b>${esc(rows[0].position)}</b>.` : 'Your position has been removed. You remain a member.'
+    const s = await send(c, { from: c.from, to: [rows[0].email], subject: 'Your LPFHRA position has been updated', html: wrap(`<p>Dear ${esc(rows[0].full_name)},</p><p>${pos}</p><p>Your ID card and certificate now show this change. Open and download them here:</p><p><a href="${esc(link)}">${esc(link)}</a></p><p>Please use your updated ID card from now on.</p>`) })
+    return s.ok ? J({ ok: true }) : J({ error: 'The email could not be sent.' }, 502)
+  }
   return J({ error: 'Unknown action.' }, 400)
 }
