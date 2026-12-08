@@ -34,6 +34,8 @@ export async function onRequestPost({ request, env }) {
     education: T(b.education, 1500) || null,
     experience: T(b.experience, 1500) || null,
     photo_url: T(b.photo_url, 300),
+    share_contact: b.share_contact === true,
+    share_docs: b.share_docs === true,
     mail_token: [...crypto.getRandomValues(new Uint8Array(16))].map(v => v.toString(16).padStart(2, '0')).join('')
   }
   if (row.full_name.length < 3) return J({ error: 'Please enter your full name.' }, 400)
@@ -44,7 +46,11 @@ export async function onRequestPost({ request, env }) {
   if (!row.photo_url.startsWith('https://i.imgur.com/')) return J({ error: 'Please add a passport photo.' }, 400)
   const r = await fetch(`${c.base}/rest/v1/members`, { method: 'POST', headers: { ...c.h, Prefer: 'return=representation' }, body: JSON.stringify(row) })
   if (r.status === 409) return J({ error: 'This position is already taken in your state. Choose another or leave it empty.' }, 409)
-  if (!r.ok) return J({ error: 'Could not save. Please try again.' }, 502)
+  if (!r.ok) {
+    const tx = await r.text()
+    if (tx.includes('already taken')) return J({ error: 'This position is already taken in your state. Choose another or leave it empty.' }, 409)
+    return J({ error: 'Could not save. Please try again.' }, 502)
+  }
   const rows = await r.json()
   return J({ code: rows[0].code, status: rows[0].status, token: row.mail_token })
 }
