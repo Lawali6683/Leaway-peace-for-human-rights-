@@ -4,16 +4,21 @@ const $ = s => document.querySelector(s), A = $("#app");
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 async function panel() {
-  A.innerHTML = `<h1>Members</h1><div class="bt"><input id="q" placeholder="Search name, code or phone"><select id="sf"><option value="">All</option><option>pending</option><option>active</option><option>suspended</option></select></div><button id="lo">Log out</button><p id="ct" class="mk"></p><div id="tb"></div>`;
+  A.innerHTML = `<h1>Members</h1><div class="bt"><input id="q" placeholder="Search name, code or phone"><select id="sf"><option value="">All</option><option>pending</option><option>active</option><option>suspended</option><option>deceased</option></select></div><button id="lo">Log out</button><p id="ct" class="mk"></p><div id="tb"></div>`;
   let rows = [];
   const show = () => {
     const q = $("#q").value.trim().toLowerCase(), s = $("#sf").value;
     const v = rows.filter(r => (!s || r.status === s) && (!q || (r.full_name + r.code + r.phone).toLowerCase().includes(q)));
     $("#ct").textContent = v.length + " of " + rows.length + " members";
-    $("#tb").innerHTML = v.map(r => `<div class="rq ${r.status === "active" ? "g" : "b"} ar"><b>${esc(r.full_name)}</b> <span class="mk">${esc(r.status)}</span><p>${esc(r.code)}<br>${esc(r.position || "Member")} | ${esc(r.state)}, ${esc(r.country)}<br>${esc(r.phone)} | ${esc(r.email)}<br>${esc(r.address)}</p><div class="rw"><button data-a="f:documents" data-id="${r.id}">Documents</button><button data-a="f:cv" data-id="${r.id}">CV</button><button data-a="f:payment" data-id="${r.id}">Payment proof</button><button data-a="ok" data-id="${r.id}">Approve (2 years)</button><button data-a="no" data-id="${r.id}">Suspend</button><button data-a="del" data-id="${r.id}">Delete</button>${r.docs_path?`<button data-a="doc" data-code="${esc(r.code)}">View documents</button>`:""}</div></div>`).join("") || "<p>No members found.</p>";
+    $("#tb").innerHTML = v.map(r => `<div class="rq ${r.status === "active" ? "g" : "b"} ar"><b>${esc(r.full_name)}</b> <span class="mk">${esc(r.status)}</span><p>${esc(r.code)}<br>${esc(r.position || "Member")} | ${esc(r.state)}, ${esc(r.country)}<br>${esc(r.phone)} | ${esc(r.email)} | ${r.share_contact ? "agrees to share contact" : "contact kept private"}<br>${esc(r.address)}</p><div class="rw"><button data-a="f:documents" data-id="${r.id}">Documents</button><button data-a="f:cv" data-id="${r.id}">CV</button><button data-a="f:payment" data-id="${r.id}">Payment proof</button><button data-a="ok" data-id="${r.id}">Approve (2 years)</button><button data-a="no" data-id="${r.id}">Suspend</button><button data-a="sc" data-id="${r.id}" data-v="${r.share_contact ? 1 : 0}">Share contact: ${r.share_contact ? "ON" : "OFF"}</button><button data-a="sd" data-id="${r.id}" data-v="${r.share_docs ? 1 : 0}">Share documents: ${r.share_docs ? "ON" : "OFF"}</button><button data-a="del" data-id="${r.id}">Delete</button><button data-a="sh" data-id="${r.id}" data-v="${r.share_contact ? 1 : 0}">Partners can see contact: ${r.share_contact ? "Yes" : "No"}</button>${r.docs_path?`<button data-a="doc" data-code="${esc(r.code)}">View documents</button>`:""}</div></div>`).join("") || "<p>No members found.</p>";
     document.querySelectorAll("[data-a]").forEach(b => b.onclick = () => act(b));
   };
   const act = async b => {
+    if (b.dataset.a === "sh") {
+      const x = await supabase.from("members").update({ share_contact: b.dataset.v !== "1" }).eq("id", b.dataset.id);
+      if (x.error) b.textContent = "Failed"; else load();
+      return;
+    }
     if (b.dataset.a === "doc") {
       const t = await supabase.auth.getSession();
       b.textContent = "Opening...";
@@ -34,6 +39,7 @@ async function panel() {
       return;
     }
     if (a === "del" && b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Tap again to delete"; return }
+    if (a === "sc" || a === "sd") { const x = await supabase.from("members").update(a === "sc" ? { share_contact: b.dataset.v !== "1" } : { share_docs: b.dataset.v !== "1" }).eq("id", id); if (x.error) b.textContent = "Failed"; else load(); return }
     let res;
     if (a === "del") res = await supabase.from("members").delete().eq("id", id);
     else {
