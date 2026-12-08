@@ -11,6 +11,7 @@ const TOOLS = [
   ["\u{1F4E8}", "Member reports", "Read reports that members send, give advice, mark them as seen and call the admin of another region.", "admin-reports.html", "Open Reports"],
   ["\u{1F4DE}", "Offices and phone numbers", "Add the phone and WhatsApp numbers members use to call each country or state office, and set your own region.", "admin-offices.html", "Open Offices"],
   ["\u{1F3E2}", "Organisation codes", "Make one-time codes for partner organisations so they can see our totals. Each code works once.", "admin-orgs.html", "Open Organisation codes"],
+  ["\u{1F396}\uFE0F", "Positions", "Give a member another position, take one away, hand a position to someone else, or record a death. The ID card and certificate update.", "admin-positions.html", "Open Positions"],
   ["\u{1F511}", "Admin accounts", "First-time setup only. Creates the admin logins.", "setup.html", "Open Setup"]
 ];
 gate(A, () => {
