@@ -140,7 +140,7 @@ async function submit(ev) {
     if (!d) throw new Error("Server error " + r.status);
     if (!r.ok) { sb.disabled = false; return er.textContent = d.error || "Could not submit." }
     done({ name: body.full_name, code: d.code, position: body.position, photo: link, valid: null, email: body.email, date: Date.now() });
-  } catch (z) { sb.disabled = false; er.textContent = step + " failed: " + z.message }
+  } catch (z) { sb.disabled = false; er.textContent = step + " failed: " + (z && z.stack ? z.name + ": " + z.message + " | " + z.stack : String((z && z.type) || z)) }
 }
 
 async function upDocs(m) {
