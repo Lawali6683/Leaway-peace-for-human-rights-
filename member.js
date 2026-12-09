@@ -100,11 +100,18 @@ ${L("Or paste an image link (https://i.imgur.com/...)", IN("pl", "", "url"))}
   $("#f").onsubmit = submit;
 }
 
-async function imgur(data) {
-  const r = await fetch("https://api.imgur.com/3/image", { method: "POST", headers: { Authorization: "Client-ID 5acf7eff9c91660" }, body: new URLSearchParams({ image: data.split(",")[1], type: "base64" }) });
+async function uploadPhoto(data) {
+  try {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 9000);
+    const r = await fetch("https://api.imgur.com/3/image", { method: "POST", headers: { Authorization: "Client-ID 5acf7eff9c91660" }, body: new URLSearchParams({ image: data.split(",")[1], type: "base64" }), signal: ctl.signal });
+    clearTimeout(t);
+    const d = await r.json();
+    if (d.success) return d.data.link.replace("http://", "https://");
+  } catch (z) { }
+  const r = await fetch("/api/photo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image: data.split(",")[1] }) });
   const d = await r.json();
-  if (!d.success) throw new Error("upload");
-  return d.data.link.replace("http://", "https://");
+  if (!r.ok) throw new Error(d.error || "upload");
+  return d.url;
 }
 
 const b64 = bl => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result.split(",")[1]); f.readAsDataURL(bl) });
@@ -141,13 +148,14 @@ async function submit(ev) {
     const dp = await docsPdf();
     if (dp.err) { sb.disabled = false; return er.textContent = dp.err }
     docB64 = dp.b;
-    if (photo) link = await imgur(photo);
+    if (photo) { try { link = await uploadPhoto(photo) } catch (z) { sb.disabled = false; return er.textContent = "We could not upload the photo. Please try again, or paste a link to your photo." } }
     const body = { hp: $("#hp").value, full_name: $("#fn").value, gender: $("#gd").value, dob, phone: $("#ph").value, email: $("#em").value, country: c[1] ? c[0] : $("#on").value, country_code: code3, state: $("#sv").value, lga: $("#lg").value, address: $("#ad").value, position: $("#po").value, nin: $("#ni").value, voter_card: $("#vc").value, bio: $("#bi").value, photo_url: link, share_contact: $("#sc").checked, share_docs: $("#sc").checked && $("#sd").checked };
     const r = await fetch("/api/member", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    const d = await r.json();
-    if (!r.ok) { sb.disabled = false; return er.textContent = d.error || "Could not submit." }
+    let d = {};
+    try { d = await r.json() } catch (z) { sb.disabled = false; return er.textContent = "The server did not answer correctly (code " + r.status + "). Please tell LPFHRA, the website may not be fully set up." }
+    if (!r.ok) { sb.disabled = false; return er.textContent = d.error || "Could not submit. Please try again." }
     done({ name: body.full_name, code: d.code, position: body.position, photo: link, valid: null, email: body.email, date: Date.now() });
-  } catch (z) { sb.disabled = false; er.textContent = "Something went wrong. Check your connection and try again." }
+  } catch (z) { sb.disabled = false; er.textContent = "Something went wrong (" + ((z && z.message) || z) + "). Check your connection and try again." }
 }
 
 async function upDocs(m) {
@@ -159,7 +167,8 @@ async function upDocs(m) {
 
 async function done(m) {
   const sub = encodeURIComponent("My LPFHRA member documents (" + m.code + ")");
-  A.innerHTML = `<div class="win y"><h2>\u2705 Registration received</h2><p>Your member code is</p><p class="scr">${esc(m.code)}</p></div><p class="nt">Your ID card is not valid yet. LPFHRA must confirm your registration first. Keep your code safe.</p><p id="ds"></p><canvas id="f1" class="idc"></canvas><canvas id="b1" class="idc"></canvas><canvas id="c1" class="idc"></canvas><canvas id="a1" class="idc"></canvas><h3>Download</h3><div class="bt"><button id="d1">ID card (PDF)</button><button id="d2">Certificate (PDF)</button></div><button class="go" id="d3">Agreement (PDF)</button><h3>Send to your email</h3><div class="bt"><button id="se">Send to my email</button><a class="btn" href="mailto:${esc(m.email)}?subject=${sub}">Open email app</a></div><p class="er" id="sr"></p><p><a href="index.html">Back to home</a></p>`;
+  A.innerHTML = `<div class="win y"><h2>\u2705 Registration received</h2><p>Your member code is</p><p class="scr">${esc(m.code)}</p></div><p class="nt">Your ID card is not valid yet. LPFHRA must confirm your registration first. Keep your code safe.</p><p id="ds"></p><canvas id="f1" class="idc"></canvas><canvas id="b1" class="idc"></canvas><canvas id="c1" class="idc"></canvas><canvas id="a1" class="idc"></canvas><h3>Download</h3><div class="bt"><button id="d1">ID card (PDF)</button><button id="d2">Certificate (PDF)</button></div><button class="go" id="d3">Agreement (PDF)</button><h3>Send to your email</h3><div class="bt"><button id="se">Send to my email</button><a class="btn" href="mailto:${esc(m.email)}?subject=${sub}">Open email app</a></div><p class="er" id="sr"></p><button class="go" id="again">Register another member</button><p><a href="index.html">Back to home</a></p>`;
+  $("#again").onclick = () => { photo = ""; docs = []; docB64 = ""; window.scrollTo(0, 0); form() };
   const ds = $("#ds");
   const sendDocs = async () => {
     ds.innerHTML = "Saving your documents...";
