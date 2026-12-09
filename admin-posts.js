@@ -23,6 +23,7 @@ function panel() {
     let q = supabase.from("posts").select("*").order("created_at", { ascending: false }).limit(100);
     if (k) q = q.eq("kind", k);
     const r = await q;
+    if (r.error) { $("#ls").innerHTML = `<p class="er">Could not load posts: ${esc(r.error.message)}</p>`; return }
     $("#ls").innerHTML = (r.data || []).map(p => `<div class="rq g"><b>${esc(p.title)}</b><p>${KIND[p.kind]} | ${new Date(p.created_at).toLocaleString("en-GB")}<br>${(p.images || []).length} photo(s)${p.video_id ? " | 1 video" : ""}</p><button data-id="${p.id}">Delete</button></div>`).join("") || "<p>Nothing posted yet.</p>";
     document.querySelectorAll("[data-id]").forEach(b => b.onclick = async () => {
       if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Tap again to delete"; return }
