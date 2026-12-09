@@ -134,3 +134,17 @@ footer img{width:64px;height:64px;object-fit:contain;margin-top:12px;background:
 #top{right:auto;left:14px;bottom:14px}
 .jb{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;max-width:520px}
 .jb .btn{text-align:center}
+html,body{max-width:100%;overflow-x:hidden}
+input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{width:100%;max-width:100%;min-width:0}
+.fld,.dob>*,.bt>*,.rw>*,.lg>*,.sr>*,.fc>*,.dg>*,.sumr>*,.two>*,.ids>*{min-width:0}
+.ck input{width:auto;flex:none}
+.dob select{padding:12px 6px}
+.sr{grid-template-columns:minmax(80px,110px) minmax(0,1fr) 32px auto!important}
+.sr button{white-space:nowrap;min-width:64px}
+@keyframes erIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.er:not(:empty){display:flex;gap:10px;align-items:flex-start;margin:12px 0;padding:12px 14px;border-radius:12px;background:#fdecec;border:1px solid #f3b6b6;border-left:6px solid #c0392b;color:#7a1f1f;font:600 .95rem/1.5 system-ui,sans-serif;animation:erIn .25s}
+.er:not(:empty)::before{content:"\26A0\FE0F";flex:none}
+.er.ok:not(:empty){background:#eaf7ee;border-color:#b6e0c3;border-left-color:#1f8a4c;color:#14532d}
+.er.ok:not(:empty)::before{content:"\2705"}
+.er.info:not(:empty){background:#eaf2fb;border-color:#b9d2ee;border-left-color:#2a6db5;color:#173e69}
+.er.info:not(:empty)::before{content:"\23F3"}
