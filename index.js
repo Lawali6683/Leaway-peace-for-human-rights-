@@ -30,3 +30,8 @@ function fillCb(a,b){document.querySelectorAll(".cb").forEach(el=>{el.innerHTML=
 fillCb();
 const fl=document.createElement("div");fl.className="fl";fl.innerHTML=`<a class="wa" href="${WA}" target="_blank" rel="noopener" aria-label="WhatsApp">${ic.w}</a><a class="cl" href="${TL}" aria-label="Call">${ic.c}</a>`;document.body.appendChild(fl);
 window.eyes=()=>document.querySelectorAll(".eye").forEach(b=>b.onclick=()=>{const i=b.previousElementSibling;i.type=i.type=="password"?"text":"password";b.textContent=i.type=="password"?"\uD83D\uDC41\uFE0F":"\uD83D\uDE48"});
+(function () {
+  const OK = /^(saved|published|added|sent|created|copied|done|thank|registration|deleted|marked|position|your documents|payment|moved)/i, INFO = /^(please wait|uploading|sending|saving|loading|checking|making|working|opening)/i;
+  const tag = el => { const t = el.textContent.trim(); el.classList.toggle("ok", OK.test(t)); el.classList.toggle("info", INFO.test(t)) };
+  new MutationObserver(ms => ms.forEach(m => { const n = m.target.nodeType === 1 ? m.target : m.target.parentElement, el = n && n.closest ? n.closest(".er") : null; if (el) tag(el) })).observe(document.body, { childList: true, characterData: true, subtree: true });
+})();
