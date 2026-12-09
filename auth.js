@@ -24,6 +24,7 @@ async function check(A, ok) {
     return loginView(A, "This account is not an admin, or the database setup is not finished.", ok);
   }
   ok();
+  health();
 }
 
 export async function gate(A, ok) {
@@ -34,4 +35,25 @@ export async function gate(A, ok) {
 export async function logout() {
   await supabase.auth.signOut();
   location.reload();
+}
+
+const TABLES = ["admins", "certificates", "members", "member_positions", "posts", "partners", "finance", "accounts", "donors", "donations", "distributions", "offices", "reports", "report_notes", "orgs"];
+async function health() {
+  try {
+    const last = +sessionStorage.getItem("lp_health") || 0;
+    if (Date.now() - last < 6e5) return;
+    const bad = [];
+    for (const t of TABLES) { const r = await supabase.from(t).select("*", { count: "exact", head: true }); if (r.error) bad.push(t + " (" + r.error.message + ")") }
+    const cols = await supabase.from("posts").select("kind,images,video_id,people").limit(1);
+    if (cols.error && !bad.some(x => x.startsWith("posts"))) bad.push("posts columns (" + cols.error.message + ")");
+    const mc = await supabase.from("members").select("share_contact,docs_path,status").limit(1);
+    if (mc.error && !bad.some(x => x.startsWith("members"))) bad.push("members columns (" + mc.error.message + ")");
+    if (!bad.length) { sessionStorage.setItem("lp_health", String(Date.now())); return }
+    const d = document.createElement("div");
+    d.className = "er";
+    d.style.margin = "12px 5vw";
+    d.textContent = "Database setup problem: " + bad.join("; ") + ". Open the Supabase SQL Editor and run supabase-all.sql once, then reload this page.";
+    const app = document.querySelector("#app");
+    app.parentNode.insertBefore(d, app);
+  } catch (z) { }
 }
