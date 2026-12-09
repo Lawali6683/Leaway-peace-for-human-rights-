@@ -62,7 +62,6 @@ ${L("Or paste an image link (https://i.imgur.com/...)", IN("pl", "", "url"))}
 <div id="dl"></div>
 <label class="ck"><input id="sc" type="checkbox"> Optional: I agree that LPFHRA may show my name, photo, position, phone and email to partner organisations (such as NGOs and UN agencies) so they can check that I am a real member and contact me.</label>
 <label class="ck"><input id="sd" type="checkbox"> Optional: I also agree that those partner organisations may open the CV and documents I upload. My NIN and voter card number are never shown.</label>
-<label class="ck"><input id="sd" type="checkbox"> (Optional) I agree that those partner organisations may open the documents and CV I upload.</label>
 <label class="ck"><input id="dc" type="checkbox"> I confirm my details are true and I will follow the LPFHRA constitution and code of conduct.</label>
 <button class="go" type="submit" id="sb">Submit</button><p class="er" id="er">${msg || ""}</p></form>`;
   let tok = 0;
@@ -152,8 +151,9 @@ async function submit(ev) {
     const body = { hp: $("#hp").value, full_name: $("#fn").value, gender: $("#gd").value, dob, phone: $("#ph").value, email: $("#em").value, country: c[1] ? c[0] : $("#on").value, country_code: code3, state: $("#sv").value, lga: $("#lg").value, address: $("#ad").value, position: $("#po").value, nin: $("#ni").value, voter_card: $("#vc").value, bio: $("#bi").value, photo_url: link, share_contact: $("#sc").checked, share_docs: $("#sc").checked && $("#sd").checked };
     const r = await fetch("/api/member", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     let d = {};
-    try { d = await r.json() } catch (z) { sb.disabled = false; return er.textContent = "The server did not answer correctly (code " + r.status + "). Please tell LPFHRA, the website may not be fully set up." }
-    if (!r.ok) { sb.disabled = false; return er.textContent = d.error || "Could not submit. Please try again." }
+    const raw = await r.text();
+    try { d = JSON.parse(raw) } catch (z) { sb.disabled = false; return er.textContent = "The server did not answer correctly (code " + r.status + "): " + raw.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 140) }
+    if (!r.ok) { sb.disabled = false; return er.textContent = (d.error || "Could not submit. Please try again.") + (d.detail ? " (" + d.detail + ")" : "") }
     done({ name: body.full_name, code: d.code, position: body.position, photo: link, valid: null, email: body.email, date: Date.now() });
   } catch (z) { sb.disabled = false; er.textContent = "Something went wrong (" + ((z && z.message) || z) + "). Check your connection and try again." }
 }
