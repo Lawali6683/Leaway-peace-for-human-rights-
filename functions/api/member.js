@@ -43,7 +43,7 @@ export async function onRequestPost({ request, env }) {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(row.email)) return J({ error: 'Please enter a valid email.' }, 400)
   if (row.address.length < 5 || !row.country || !row.state) return J({ error: 'Please complete your address.' }, 400)
   if (!/^[A-Z]{3}$/.test(row.country_code) || row.state_code.length < 3) return J({ error: 'Country or state is not valid.' }, 400)
-  if (!row.photo_url.startsWith('https://i.imgur.com/')) return J({ error: 'Please add a passport photo.' }, 400)
+  if (!(row.photo_url.startsWith('https://i.imgur.com/') || row.photo_url.startsWith(`${c.base}/storage/v1/object/public/member-photos/`))) return J({ error: 'Please add a passport photo.' }, 400)
   const r = await fetch(`${c.base}/rest/v1/members`, { method: 'POST', headers: { ...c.h, Prefer: 'return=representation' }, body: JSON.stringify(row) })
   if (r.status === 409) return J({ error: 'This position is already taken in your state. Choose another or leave it empty.' }, 409)
   if (!r.ok) {
