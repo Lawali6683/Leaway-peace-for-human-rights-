@@ -9,7 +9,7 @@ function cfg(env) {
   return { base, h: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' } }
 }
 
-export async function onRequestPost({ request, env }) {
+async function handlePost({ request, env }) {
   const c = cfg(env)
   if (!c) return J({ error: 'Server is not configured.' }, 500)
   let b
@@ -44,15 +44,27 @@ export async function onRequestPost({ request, env }) {
   if (row.address.length < 5 || !row.country || !row.state) return J({ error: 'Please complete your address.' }, 400)
   if (!/^[A-Z]{3}$/.test(row.country_code) || row.state_code.length < 3) return J({ error: 'Country or state is not valid.' }, 400)
   if (!(row.photo_url.startsWith('https://i.imgur.com/') || row.photo_url.startsWith(`${c.base}/storage/v1/object/public/member-photos/`))) return J({ error: 'Please add a passport photo.' }, 400)
-  const r = await fetch(`${c.base}/rest/v1/members`, { method: 'POST', headers: { ...c.h, Prefer: 'return=representation' }, body: JSON.stringify(row) })
-  if (r.status === 409) return J({ error: 'This position is already taken in your state. Choose another or leave it empty.' }, 409)
+  const OPT = ['education', 'experience', 'share_docs', 'share_contact', 'mail_token', 'lga', 'nin', 'voter_card', 'bio', 'gender', 'dob']
+  let r, tx = ''
+  for (let i = 0; i < 6; i++) {
+    r = await fetch(`${c.base}/rest/v1/members`, { method: 'POST', headers: { ...c.h, Prefer: 'return=representation' }, body: JSON.stringify(row) })
+    if (r.ok) break
+    tx = await r.text()
+    if (r.status === 409 || tx.includes('already taken')) return J({ error: 'This position is already taken in your state. Choose another or leave it empty.' }, 409)
+    const m = tx.match(/'([a-z_]+)' column/)
+    if (m && OPT.includes(m[1]) && m[1] in row) { delete row[m[1]]; continue }
+    break
+  }
   if (!r.ok) {
-    const tx = await r.text()
-    if (tx.includes('already taken')) return J({ error: 'This position is already taken in your state. Choose another or leave it empty.' }, 409)
-    return J({ error: 'Could not save. Please try again.' }, 502)
+    console.error('member insert failed', r.status, tx.slice(0, 300))
+    return J({ error: 'Could not save. Please try again.', detail: tx.slice(0, 160) }, 502)
   }
   const rows = await r.json()
   return J({ code: rows[0].code, status: rows[0].status, token: row.mail_token })
+}
+
+export async function onRequestPost(ctx) {
+  try { return await handlePost(ctx) } catch (e) { return J({ error: 'Server error. Please try again.', detail: String(e && e.message || e).slice(0, 160) }, 500) }
 }
 
 export async function onRequestGet({ request, env }) {
