@@ -4,6 +4,7 @@ import { imageField } from "./upload.js";
 const $ = s => document.querySelector(s), A = $("#app");
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const KIND = { support: "Support given", event: "Event or meeting", award: "Award or certificate" };
+const thumbs = p => { const t = (p.images || []).slice(0, 5).map(u => `<img class="th1" src="${esc(u)}" alt="" loading="lazy">`); if (p.video_id) t.push(`<img class="th1" src="https://i.ytimg.com/vi/${esc(p.video_id)}/hqdefault.jpg" alt="Video" loading="lazy">`); return t.length ? `<div class="thr">${t.join("")}</div>` : "" };
 const ytId = u => { const m = String(u || "").match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : "" };
 
 function panel() {
@@ -24,7 +25,7 @@ function panel() {
     if (k) q = q.eq("kind", k);
     const r = await q;
     if (r.error) { $("#ls").innerHTML = `<p class="er">Could not load posts: ${esc(r.error.message)}</p>`; return }
-    $("#ls").innerHTML = (r.data || []).map(p => `<div class="rq g"><b>${esc(p.title)}</b><p>${KIND[p.kind]} | ${new Date(p.created_at).toLocaleString("en-GB")}<br>${(p.images || []).length} photo(s)${p.video_id ? " | 1 video" : ""}</p><button data-id="${p.id}">Delete</button></div>`).join("") || "<p>Nothing posted yet.</p>";
+    $("#ls").innerHTML = (r.data || []).map(p => `<div class="rq g"><b>${esc(p.title)}</b><p>${KIND[p.kind]} | ${new Date(p.created_at).toLocaleString("en-GB")}<br>${(p.images || []).length} photo(s)${p.video_id ? " | 1 video" : ""}</p>${thumbs(p)}<button data-id="${p.id}">Delete</button></div>`).join("") || "<p>Nothing posted yet.</p>";
     document.querySelectorAll("[data-id]").forEach(b => b.onclick = async () => {
       if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Tap again to delete"; return }
       const x = await supabase.from("posts").delete().eq("id", b.dataset.id);
