@@ -1,33 +1,43 @@
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } })
 const SC = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5)
 const T = (v, n) => String(v == null ? '' : v).trim().slice(0, n)
+const DATE = v => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v || '')) return null
+  const d = new Date(v + 'T00:00:00Z')
+  return !isNaN(d) && d.toISOString().slice(0, 10) === v ? v : null
+}
 
 function cfg(env) {
-  const base = env.SUPABASE_URL || 'https://obxohyigulzvccdybmyb.supabase.co'
-  const key = env.SUPABASE_SECRET_KEY
+  const key = String(env.SUPABASE_SECRET_KEY || '').trim()
   if (!key) return null
-  return { base, h: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' } }
+  const base = String(env.SUPABASE_URL || 'https://obxohyigulzvccdybmyb.supabase.co').trim().replace(/\/+$/, '')
+  const h = { apikey: key, 'Content-Type': 'application/json' }
+  if (key.startsWith('eyJ')) h.Authorization = `Bearer ${key}`
+  return { base, h }
 }
+
+const db = (c, path, init = {}) => fetch(`${c.base}/rest/v1/${path}`, { ...init, headers: { ...c.h, ...(init.headers || {}) }, signal: AbortSignal.timeout(15000) })
 
 async function handlePost({ request, env }) {
   const c = cfg(env)
-  if (!c) return J({ error: 'Server is not configured.' }, 500)
+  if (!c) return J({ error: 'Server is not configured.', detail: 'SUPABASE_SECRET_KEY is missing' }, 500)
   let b
   try { b = await request.json() } catch { return J({ error: 'Invalid request.' }, 400) }
-  if (b.hp) return J({ error: 'Invalid request.' }, 400)
+  if (!b || b.hp) return J({ error: 'Invalid request.' }, 400)
+  const country_code = T(b.country_code, 3).toUpperCase()
   const row = {
     full_name: T(b.full_name, 80).replace(/\s+/g, ' '),
     gender: T(b.gender, 10) || null,
-    dob: /^\d{4}-\d{2}-\d{2}$/.test(b.dob || '') ? b.dob : null,
+    dob: DATE(b.dob),
     phone: T(b.phone, 20),
     email: T(b.email, 120).toLowerCase(),
     address: T(b.address, 250),
     country: T(b.country, 60),
-    country_code: T(b.country_code, 3).toUpperCase(),
+    country_code,
     state: T(b.state, 60),
-    state_code: SC(b.state).length >= 3 ? SC(b.state) : T(b.country_code, 3).toUpperCase(),
+    state_code: SC(b.state || '').length >= 3 ? SC(b.state) : country_code,
     lga: T(b.lga, 80) || null,
-    position: T(b.position, 60) || null,
+    position: T(b.position, 60).replace(/\s+/g, ' ') || null,
     nin: T(b.nin, 20) || null,
     voter_card: T(b.voter_card, 30) || null,
     bio: T(b.bio, 1500) || null,
@@ -43,38 +53,38 @@ async function handlePost({ request, env }) {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(row.email)) return J({ error: 'Please enter a valid email.' }, 400)
   if (row.address.length < 5 || !row.country || !row.state) return J({ error: 'Please complete your address.' }, 400)
   if (!/^[A-Z]{3}$/.test(row.country_code) || row.state_code.length < 3) return J({ error: 'Country or state is not valid.' }, 400)
+  if (row.position && row.position.length < 2) return J({ error: 'Position is too short.' }, 400)
   if (!(row.photo_url.startsWith('https://i.imgur.com/') || row.photo_url.startsWith(`${c.base}/storage/v1/object/public/member-photos/`))) return J({ error: 'Please add a passport photo.' }, 400)
-  const OPT = ['education', 'experience', 'share_docs', 'share_contact', 'mail_token', 'lga', 'nin', 'voter_card', 'bio', 'gender', 'dob']
-  let r, tx = ''
-  for (let i = 0; i < 6; i++) {
-    r = await fetch(`${c.base}/rest/v1/members`, { method: 'POST', headers: { ...c.h, Prefer: 'return=representation' }, body: JSON.stringify(row) })
-    if (r.ok) break
-    tx = await r.text()
-    if (r.status === 409 || tx.includes('already taken')) return J({ error: 'This position is already taken in your state. Choose another or leave it empty.' }, 409)
-    const m = tx.match(/'([a-z_]+)' column/)
-    if (m && OPT.includes(m[1]) && m[1] in row) { delete row[m[1]]; continue }
-    break
-  }
+  const r = await db(c, 'members?select=id,code,status', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify(row) })
+  const tx = await r.text()
   if (!r.ok) {
     console.error('member insert failed', r.status, tx.slice(0, 300))
-    return J({ error: 'Could not save. Please try again.', detail: tx.slice(0, 160) }, 502)
+    if (tx.includes('member_positions_unique')) return J({ error: 'This position is already taken in your state. Choose another or leave it empty.' }, 409)
+    return J({ error: 'Could not save. Please try again.', detail: `${r.status} ${tx.slice(0, 200)}` }, 500)
   }
-  const rows = await r.json()
-  return J({ code: rows[0].code, status: rows[0].status, token: row.mail_token })
+  const m = JSON.parse(tx)[0]
+  return J({ id: m.id, code: m.code, status: m.status, token: row.mail_token })
 }
 
-export async function onRequestPost(ctx) {
-  try { return await handlePost(ctx) } catch (e) { return J({ error: 'Server error. Please try again.', detail: String(e && e.message || e).slice(0, 160) }, 500) }
-}
-
-export async function onRequestGet({ request, env }) {
+async function handleGet({ request, env }) {
   const c = cfg(env)
-  if (!c) return J({ error: 'Server is not configured.' }, 500)
-  const code = new URL(request.url).searchParams.get('code') || ''
+  if (!c) return J({ error: 'Server is not configured.', detail: 'SUPABASE_SECRET_KEY is missing' }, 500)
+  const q = new URL(request.url).searchParams
+  if (q.has('check')) {
+    const t = await db(c, 'members?select=id&limit=1')
+    return t.ok ? J({ ok: true }) : J({ ok: false, status: t.status, detail: (await t.text()).slice(0, 200) }, 500)
+  }
+  const code = q.get('code') || ''
   if (!/^LPFHRA\/\d{4,}\/[A-Z]{3,5}\/[A-Z]{3}$/.test(code)) return J({ error: 'Invalid code.' }, 400)
-  const r = await fetch(`${c.base}/rest/v1/members?code=eq.${encodeURIComponent(code)}&select=code,full_name,position,photo_url,country,state,status,valid_until&limit=1`, { headers: c.h })
-  if (!r.ok) return J({ error: 'Lookup failed.' }, 502)
+  const r = await db(c, `members?code=eq.${encodeURIComponent(code)}&select=code,full_name,position,photo_url,country,state,status,valid_until&limit=1`)
+  if (!r.ok) return J({ error: 'Lookup failed.' }, 500)
   const rows = await r.json()
-  if (!rows.length) return J({ error: 'Not found.' }, 404)
-  return J(rows[0])
+  return rows.length ? J(rows[0]) : J({ error: 'Not found.' }, 404)
 }
+
+const safe = fn => async ctx => {
+  try { return await fn(ctx) } catch (e) { return J({ error: 'Server error. Please try again.', detail: String(e && e.message || e).slice(0, 160) }, 500) }
+}
+
+export const onRequestPost = safe(handlePost)
+export const onRequestGet = safe(handleGet)
