@@ -55,6 +55,9 @@ async function handlePost({ request, env }) {
   if (!/^[A-Z]{3}$/.test(row.country_code) || row.state_code.length < 3) return J({ error: 'Country or state is not valid.' }, 400)
   if (row.position && row.position.length < 2) return J({ error: 'Position is too short.' }, 400)
   if (!(row.photo_url.startsWith('https://i.imgur.com/') || row.photo_url.startsWith(`${c.base}/storage/v1/object/public/member-photos/`))) return J({ error: 'Please add a passport photo.' }, 400)
+  const now = new Date(), end = new Date(now)
+  end.setUTCFullYear(end.getUTCFullYear() + 2)
+  Object.assign(row, { status: 'active', approved_at: now.toISOString(), valid_until: end.toISOString().slice(0, 10) })
   const r = await db(c, 'members?select=id,code,status', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify(row) })
   const tx = await r.text()
   if (!r.ok) {
@@ -75,16 +78,55 @@ async function handleGet({ request, env }) {
     return t.ok ? J({ ok: true }) : J({ ok: false, status: t.status, detail: (await t.text()).slice(0, 200) }, 500)
   }
   const code = q.get('code') || ''
-  if (!/^LPFHRA\/\d{4,}\/[A-Z]{3,5}\/[A-Z]{3}$/.test(code)) return J({ error: 'Invalid code.' }, 400)
+  if (!/^LPFHRA\/\d{4,}\/[A-Z]{2,5}\/[A-Z]{3}$/.test(code)) return J({ error: 'Invalid code.' }, 400)
   const r = await db(c, `members?code=eq.${encodeURIComponent(code)}&select=code,full_name,position,photo_url,country,state,status,valid_until&limit=1`)
   if (!r.ok) return J({ error: 'Lookup failed.' }, 500)
   const rows = await r.json()
   return rows.length ? J(rows[0]) : J({ error: 'Not found.' }, 404)
 }
 
+async function handlePatch({ request, env }) {
+  const c = cfg(env)
+  if (!c) return J({ error: 'Server is not configured.' }, 500)
+  let b
+  try { b = await request.json() } catch { return J({ error: 'Invalid request.' }, 400) }
+  const code = String(b.code || '')
+  if (!/^LPFHRA\/\d{4,}\/[A-Z]{2,5}\/[A-Z]{3}$/.test(code)) return J({ error: 'Invalid code.' }, 400)
+  const row = { full_name: T(b.full_name, 80).replace(/\s+/g, ' '), phone: T(b.phone, 20), address: T(b.address, 250) }
+  if (row.full_name.length < 3 || row.address.length < 5 || !/^[+0-9 ()-]{7,20}$/.test(row.phone)) return J({ error: 'Check your name, phone and address.' }, 400)
+  const photo = T(b.photo_url, 300)
+  if (photo) {
+    if (!(photo.startsWith('https://i.imgur.com/') || photo.startsWith(`${c.base}/storage/v1/object/public/member-photos/`))) return J({ error: 'Photo is not valid.' }, 400)
+    row.photo_url = photo
+  }
+  const r = await db(c, `members?code=eq.${encodeURIComponent(code)}&select=full_name,phone,address,photo_url`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(row) })
+  if (!r.ok) return J({ error: 'Could not save the change.' }, 500)
+  const rows = await r.json()
+  return rows.length ? J(rows[0]) : J({ error: 'Member not found.' }, 409)
+}
+
+async function isAdmin(request, c, env) {
+  const t = (request.headers.get('Authorization') || '').replace(/^Bearer /, '')
+  if (!t) return false
+  const u = await fetch(`${c.base}/auth/v1/user`, { headers: { apikey: String(env.SUPABASE_SECRET_KEY).trim(), Authorization: `Bearer ${t}` } })
+  if (!u.ok) return false
+  const em = String((await u.json()).email || '').toLowerCase()
+  if (!em) return false
+  const r = await db(c, `admins?email=eq.${encodeURIComponent(em)}&select=email`)
+  return r.ok && (await r.json()).length > 0
+}
+
+const adminOnly = fn => async ctx => {
+  const c = cfg(ctx.env)
+  if (!c) return J({ error: 'Server is not configured.' }, 500)
+  if (!(await isAdmin(ctx.request, c, ctx.env))) return J({ error: 'Only an LPFHRA admin can do this. Please log in again.' }, 403)
+  return fn(ctx)
+}
+
 const safe = fn => async ctx => {
   try { return await fn(ctx) } catch (e) { return J({ error: 'Server error. Please try again.', detail: String(e && e.message || e).slice(0, 160) }, 500) }
 }
 
-export const onRequestPost = safe(handlePost)
+export const onRequestPost = safe(adminOnly(handlePost))
 export const onRequestGet = safe(handleGet)
+export const onRequestPatch = safe(adminOnly(handlePatch))
