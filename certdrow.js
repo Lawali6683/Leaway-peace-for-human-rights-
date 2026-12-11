@@ -1,6 +1,11 @@
 const CD_IM = "https://i.imgur.com/", CD_SITE = "https://leadwayhumanrights.com.ng", CD_LG = { en: "English", ha: "Hausa", ig: "Igbo", yo: "Yoruba" };
-const cdImg = u => new Promise(r => { const i = new Image(); const t = setTimeout(r, 10000, null); i.crossOrigin = "anonymous"; i.onload = () => { clearTimeout(t); r(i) }; i.onerror = () => { clearTimeout(t); r(null) }; i.src = u }); i.crossOrigin = "anonymous"; i.onload = () => r(i); i.onerror = () => r(null); i.src = u });
+const cdImg = u => new Promise(r => { const i = new Image(), t = setTimeout(r, 15000, null); i.crossOrigin = "anonymous"; i.onload = () => { clearTimeout(t); r(i) }; i.onerror = () => { clearTimeout(t); r(null) }; i.src = u });
 const cdDate = t => new Date(t).toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short" });
+function idWrap(x, t, px, py, mw, lh) {
+  let l = "", y = py;
+  t.split(" ").forEach(w => { const k = l ? l + " " + w : w; if (x.measureText(k).width > mw && l) { x.fillText(l, px, y); l = w; y += lh } else l = k });
+  x.fillText(l, px, y); return y;
+}
 async function drawCert(c, d) {
   const x = c.getContext("2d"), W = c.width = 1400, H = c.height = 1080;
   x.fillStyle = "#fff"; x.fillRect(0, 0, W, H);
