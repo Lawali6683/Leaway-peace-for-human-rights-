@@ -193,4 +193,4 @@ async function done(m) {
     } catch (z) { sr.textContent = "Could not send. Please try again." }
   };
 }
-(async () => { try { const l = await geoCountries(); if (l.length > 20) CT = [...l, ["Other country", ""]] } catch (z) { } form(); })();
+window.lpStart = async () => { try { const l = await geoCountries(); if (l.length > 20) CT = [...l, ["Other country", ""]] } catch (z) { } form(); };
