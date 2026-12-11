@@ -22,7 +22,7 @@ done = async function (m) {
   const files = () => [["ID-CARD", [cv[0], cv[1]], 153], ["CERTIFICATE", [cv[2]], 600], ["AGREEMENT", [cv[3]], 420]].map(p => [who + "-" + p[0] + ".pdf", makePdf(p[1], p[2])]);
   const btn = ["#d1", "#d2", "#d3", "#se"].map(s => $(s));
   const jobs = [
-    ["ID card", [cv[0], cv[1]], async () => { if (!(await cdImg(m.photo))) throw new Error("The member photo could not be loaded"); await drawId(cv[0], cv[1], m) }],
+    ["ID card", [cv[0], cv[1]], async () => { if (!(await mdImg(m.photo))) throw new Error("The member photo could not be loaded"); await drawId(cv[0], cv[1], m) }],
     ["Certificate", [cv[2]], () => drawMemCert(cv[2], m)],
     ["Agreement", [cv[3]], () => drawAgreement(cv[3], m)]
   ];
