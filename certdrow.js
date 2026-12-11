@@ -44,3 +44,4 @@ async function drawCert(c, d) {
   tx("Certificate ID: " + d.code, 1000, "16px Georgia");
   tx("This certificate shows completion of a human rights awareness course. It is not proof of LPFHRA membership and does not grant a legal licence.", 1022, "14px Georgia", "#5a665f");
 }
+
