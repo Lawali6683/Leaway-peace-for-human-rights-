@@ -1,12 +1,19 @@
+const MD_IM = "https://i.imgur.com/", MD_SITE = "https://leadwayhumanrights.com.ng";
+const mdLoad = u => new Promise(r => { const i = new Image(), t = setTimeout(r, 15000, null); i.crossOrigin = "anonymous"; i.onload = () => { clearTimeout(t); r(i) }; i.onerror = () => { clearTimeout(t); r(null) }; i.src = u });
+function mdWrap(x, t, px, py, mw, lh) {
+  let l = "", y = py;
+  t.split(" ").forEach(w => { const k = l ? l + " " + w : w; if (x.measureText(k).width > mw && l) { x.fillText(l, px, y); l = w; y += lh } else l = k });
+  x.fillText(l, px, y); return y;
+}
 const MD = { g: "#0b4a2e", l: "#8dc63f", r: "#c4161c", k: "#13201a" };
-const mdImg = u => u ? Promise.race([cdImg(u), new Promise(r => setTimeout(r, 10000, null))]) : Promise.resolve(null);
-const mdAll = p => Promise.all([CD_IM + "ZezHyKS.png", CD_IM + "cJJDMfq.png", CD_IM + "Ltvciaq.png", CD_IM + "0lSFlSi.png", p].map(mdImg));
+const mdImg = u => u ? Promise.race([mdLoad(u), new Promise(r => setTimeout(r, 10000, null))]) : Promise.resolve(null);
+const mdAll = p => Promise.all([MD_IM + "ZezHyKS.png", MD_IM + "cJJDMfq.png", MD_IM + "Ltvciaq.png", MD_IM + "0lSFlSi.png", p].map(mdImg));
 const mdDay = t => new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }).toUpperCase();
 function mdKit(x) {
   const fit = (i, cx, cy, s, a, mo) => { if (!i) return; const r = Math.min(s / i.width, s / i.height); x.save(); x.globalAlpha = a || 1; x.globalCompositeOperation = mo || "source-over"; x.drawImage(i, cx - i.width * r / 2, cy - i.height * r / 2, i.width * r, i.height * r); x.restore() };
   const tx = (t, px, py, size, col, mw, w, fam) => { x.font = `${w || 700} ${size}px ${fam || "Arial,sans-serif"}`; x.fillStyle = col || MD.k; x.textAlign = "center"; x.fillText(t, px, py, mw) };
   const poly = (col, pts) => { x.fillStyle = col; x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.fill() };
-  const qr = (code, px, py, s) => { if (!window.QRCode) return; const q = document.createElement("div"); new QRCode(q, { text: CD_SITE + "/id?code=" + encodeURIComponent(code), width: 300, height: 300 }); const k = q.querySelector("canvas"); if (k) { x.fillStyle = "#fff"; x.fillRect(px - 8, py - 8, s + 16, s + 16); x.drawImage(k, px, py, s, s) } };
+  const qr = (code, px, py, s) => { if (!window.QRCode) return; const q = document.createElement("div"); new QRCode(q, { text: MD_SITE + "/id?code=" + encodeURIComponent(code), width: 300, height: 300 }); const k = q.querySelector("canvas"); if (k) { x.fillStyle = "#fff"; x.fillRect(px - 8, py - 8, s + 16, s + 16); x.drawImage(k, px, py, s, s) } };
   const line = (a, b, y) => { x.fillStyle = MD.k; x.fillRect(a, y, b - a, 2) };
   return { fit, tx, poly, qr, line };
 }
@@ -51,7 +58,7 @@ async function drawId(f, b, m) {
   k.fit(logo, W / 2, 200, 154);
   let y = 326;
   x.textAlign = "left"; x.fillStyle = MD.k; x.font = "400 22px Arial";
-  ["1. The person whose photograph appears overleaf is a member of LPFHRA.", "2. Please give them assistance in discharging their duties.", "3. Our aim is to promote peace and human rights activities.", "4. We defend fundamental rights and civil liberties under the Universal Declaration of Human Rights.", "5. This card gives no police, judicial or government powers.", "6. If found, return to our office or the nearest police station."].forEach(t => { y = idWrap(x, t, 46, y, 550, 28) + 38 });
+  ["1. The person whose photograph appears overleaf is a member of LPFHRA.", "2. Please give them assistance in discharging their duties.", "3. Our aim is to promote peace and human rights activities.", "4. We defend fundamental rights and civil liberties under the Universal Declaration of Human Rights.", "5. This card gives no police, judicial or government powers.", "6. If found, return to our office or the nearest police station."].forEach(t => { y = mdWrap(x, t, 46, y, 550, 28) + 38 });
   k.qr(m.code, 250, 650, 140);
   k.tx("Scan to verify", W / 2, 820, 17);
   k.fit(sign, W / 2, 866, 120, 1, "multiply");
@@ -93,4 +100,45 @@ async function drawMemCert(c, m) {
   k.tx(mdDay(m.date || Date.now()), 290, 860, 24); k.line(150, 430, 874); k.tx("Date", 290, 902, 22);
   k.fit(sign, 1110, 835, 120, 1, "multiply"); k.line(960, 1260, 874);
   k.tx("Authorized Signature", 1110, 902, 22); k.tx("Amb. Lawal Haruna Gusau, National President", 1110, 926, 15, MD.k, 330, 400);
+}
+async function drawAgreement(c, m) {
+  const W = c.width = 1000, H = c.height = 1414, x = c.getContext("2d"), k = mdKit(x);
+  const [logo, un, sign, seal, pic] = await mdAll(m.photo);
+  x.fillStyle = "#fff"; x.fillRect(0, 0, W, H);
+  k.fit(logo, W / 2, H / 2, 640, .07);
+  x.strokeStyle = MD.g; x.lineWidth = 6; x.strokeRect(24, 24, W - 48, H - 48);
+  x.fillStyle = MD.g; x.fillRect(24, 24, W - 48, 210);
+  x.fillStyle = MD.l; x.fillRect(24, 234, W - 48, 8);
+  x.fillStyle = "#fff"; x.beginPath(); x.arc(150, 130, 78, 0, 7); x.fill();
+  k.fit(logo, 150, 130, 144);
+  k.tx("LEADWAY PEACE FOUNDATION", 480, 90, 30, "#fff", 480, 900);
+  k.tx("FOR HUMAN RIGHTS AID INTERNATIONAL", 480, 128, 24, "#fff", 480, 700);
+  k.tx("CAC 7373969 | UNV 086037", 480, 164, 18, "#e9efe3", 480, 400);
+  k.tx("leadwayhumanrights@gmail.com", 480, 192, 18, "#e9efe3", 480, 400);
+  x.fillStyle = "#fff"; x.fillRect(792, 44, 166, 196);
+  x.fillStyle = "#e9efe3"; x.fillRect(798, 50, 154, 184);
+  if (pic) { const r = Math.max(154 / pic.width, 184 / pic.height), sw = 154 / r, sh = 184 / r; x.drawImage(pic, (pic.width - sw) / 2, (pic.height - sh) * .2, sw, sh, 798, 50, 154, 184) }
+  k.tx("MEMBERSHIP AGREEMENT", W / 2, 300, 38, MD.g, 860, 900);
+  x.textAlign = "left"; x.fillStyle = MD.k;
+  let y = 352;
+  const P = (t, b) => { x.font = (b ? "700 " : "400 ") + "20px Arial,sans-serif"; y = mdWrap(x, t, 70, y, 860, 26) + (b ? 30 : 38) };
+  P("This agreement is between Leadway Peace Foundation for Human Rights Aid International (LPFHRA) and " + m.name + " (ID " + m.code + ").");
+  P("Rights of the member", 1);
+  ["1. Receive an LPFHRA member ID card and certificate.", "2. Take part in training, programmes and meetings of the Foundation.", "3. Receive guidance, referrals and support within the Foundation's lawful mandate."].forEach(t => P(t));
+  P("Duties of the member", 1);
+  ["4. Obey the laws of the country, the Foundation's Constitution and Code of Conduct.", "5. Promote peace, dignity and human rights without violence, threats or discrimination.", "6. Never claim police, judicial, government or diplomatic powers, and never arrest, detain or punish anyone in the Foundation's name.", "7. Protect the confidential information and personal data of victims, witnesses and families.", "8. Report cases through proper channels and refer serious crimes to the proper authorities.", "9. Never take money for bail, court victories or special treatment. Account for all money received for the Foundation.", "10. Do not use the Foundation's name, logo or ID card for personal gain or political campaigns.", "11. Return the ID card when asked or when membership ends."].forEach(t => P(t));
+  P("Duties of the Foundation", 1);
+  P("12. Treat every member fairly and keep their data safe. Any ID card can be checked on the Foundation's verification page.");
+  P("Suspension", 1);
+  P("13. Membership may be suspended or ended if this agreement is broken.");
+  P("I have read and understood this agreement and I agree to follow it.", 1);
+  const by = Math.max(y + 50, 1230);
+  k.line(70, 400, by); k.line(70, 400, by + 76);
+  x.textAlign = "left"; x.font = "400 18px Arial"; x.fillStyle = MD.k;
+  x.fillText("Member signature: " + m.name, 70, by + 28, 330); x.fillText("Date", 70, by + 104);
+  k.fit(seal, 560, by - 10, 150, 1, "multiply");
+  k.fit(sign, 760, by - 30, 130, 1, "multiply");
+  k.line(620, 930, by + 10);
+  k.tx("Authorized Signature", 775, by + 38, 18);
+  k.tx("Amb. Lawal Haruna Gusau, National President", 775, by + 62, 14, MD.k, 320, 400);
 }
