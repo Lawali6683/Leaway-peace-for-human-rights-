@@ -19,9 +19,10 @@ const mdInk = i => i && mdPix(i, (c, x, d) => {
   x.putImageData(d, 0, 0); return c;
 });
 const mdAll = async p => {
-  const [logo, un, sign, seal, pic, cac] = await Promise.all(["ZezHyKS.png", "cJJDMfq.png", "Ltvciaq.png", "0lSFlSi.png"].map(n => mdImg(MD_IM + n)).concat([mdImg(p), mdImg(MD_IM + "IiiUogJ.png")]));
-  return [logo, un, mdTrim(sign), mdInk(seal), pic, cac];
+  const [logo, un, sign, seal, pic] = await Promise.all(["ZezHyKS.png", "cJJDMfq.png", "Ltvciaq.png", "0lSFlSi.png"].map(n => mdImg(MD_IM + n)).concat([mdImg(p)]));
+  return [logo, un, mdTrim(sign), mdInk(seal), pic];
 };
+const MD_C39 = { 0: "nnnwwnwnn", 1: "wnnwnnnnw", 2: "nnwwnnnnw", 3: "wnwwnnnnn", 4: "nnnwwnnnw", 5: "wnnwwnnnn", 6: "nnwwwnnnn", 7: "nnnwnnwnw", 8: "wnnwnnwnn", 9: "nnwwnnwnn", A: "wnnnnwnnw", B: "nnwnnwnnw", C: "wnwnnwnnn", D: "nnnnwwnnw", E: "wnnnwwnnn", F: "nnwnwwnnn", G: "nnnnnwwnw", H: "wnnnnwwnn", I: "nnwnnwwnn", J: "nnnnwwwnn", K: "wnnnnnnww", L: "nnwnnnnww", M: "wnwnnnnwn", N: "nnnnwnnww", O: "wnnnwnnwn", P: "nnwnwnnwn", Q: "nnnnnnwww", R: "wnnnnnwwn", S: "nnwnnnwwn", T: "nnnnwnwwn", U: "wwnnnnnnw", V: "nwwnnnnnw", W: "wwwnnnnnn", X: "nwnnwnnnw", Y: "wwnnwnnnn", Z: "nwwnwnnnn", "-": "nwnnnnwnw", ".": "wwnnnnwnn", " ": "nwwnnnwnn", "*": "nwnnwnwnn", "$": "nwnwnwnnn", "/": "nwnwnnnwn", "+": "nwnnnwnwn", "%": "nnnwnwnwn" };
 const mdDay = t => new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }).toUpperCase();
 function mdKit(x) {
   const fit = (i, cx, cy, s, a, mo) => { if (!i) return; const r = Math.min(s / i.width, s / i.height); x.save(); x.globalAlpha = a || 1; x.globalCompositeOperation = mo || "source-over"; x.drawImage(i, cx - i.width * r / 2, cy - i.height * r / 2, i.width * r, i.height * r); x.restore() };
@@ -32,15 +33,16 @@ function mdKit(x) {
   const line = (a, b, y) => { x.fillStyle = MD.k; x.fillRect(a, y, b - a, 2) };
   const sig = (i, cx, ly, h) => { if (!i) return; const r = Math.min(h / i.height, 260 / i.width); x.save(); x.globalCompositeOperation = "multiply"; x.drawImage(i, cx - i.width * r / 2, ly - 3 - i.height * r, i.width * r, i.height * r); x.restore() };
   const stamp = (i, cx, cy, s, rot) => { if (!i) return; const r = s / Math.max(i.width, i.height); x.save(); x.translate(cx, cy); x.rotate(rot || 0); x.globalAlpha = .95; x.drawImage(i, -i.width * r / 2, -i.height * r / 2, i.width * r, i.height * r); x.restore() };
-  return { fit, tx, poly, rr, qr, line, sig, stamp };
+  const bar = (t, px, py, w, h) => { const q = "*" + t + "*", n = w / (q.length * 16 - 1); let cx = px; x.fillStyle = MD.k; for (const ch of q) { const p = MD_C39[ch]; if (!p) continue; for (let i = 0; i < 9; i++) { const bw = (p[i] === "w" ? 3 : 1) * n; if (i % 2 === 0) x.fillRect(cx, py, bw, h); cx += bw } cx += n } };
+  return { fit, tx, poly, rr, qr, line, sig, stamp, bar };
 }
 async function drawId(f, b, m) {
-  const W = 640, H = 1012, CX = 362;
+  const W = 640, H = 1012, CX = 376;
   f.width = b.width = W; f.height = b.height = H;
-  const [logo, un, sign, seal, pic, cac] = await mdAll(m.photo);
+  const [logo, un, sign, seal, pic] = await mdAll(m.photo);
   let x = f.getContext("2d"), k = mdKit(x);
   x.fillStyle = "#fff"; x.fillRect(0, 0, W, H);
-  k.fit(logo, CX, 640, 480, .07);
+  k.fit(logo, CX, 640, 480, .14);
   const head = (col, y) => { x.fillStyle = col; x.beginPath(); x.moveTo(0, 0); x.lineTo(W, 0); x.lineTo(W, y); x.quadraticCurveTo(W / 2, y + 110, 0, y); x.fill() };
   head(MD.l, 224); head(MD.g, 208);
   k.tx("HUMAN RIGHTS", W / 2, 72, 62, "#fff", 600, 900);
@@ -49,29 +51,31 @@ async function drawId(f, b, m) {
   k.tx("leadwayhumanrights.com.ng", W / 2, 158, 17, "#e9efe3", 600, 400);
   x.fillStyle = "#fff"; x.beginPath(); x.arc(W / 2, 258, 76, 0, 7); x.fill();
   k.fit(logo, W / 2, 258, 142);
-  k.fit(cac, 118, 296, 76); k.tx("RC 7373969", 118, 352, 15, MD.g, 110);
-  k.fit(un, 522, 296, 76); k.tx("UNV 086037", 522, 352, 15, MD.g, 110);
-  k.rr(22, 366, 64, 554, 16, "#0b7a1b"); k.rr(26, 370, 56, 546, 13, "#fff");
-  const gr = x.createLinearGradient(29, 0, 79, 0); gr.addColorStop(0, "#2fd10a"); gr.addColorStop(.5, "#6cf71c"); gr.addColorStop(1, "#2fd10a");
-  k.rr(29, 373, 50, 540, 11, gr);
-  x.save(); x.translate(54, 643); x.rotate(-Math.PI / 2); x.font = "900 34px Impact,'Arial Black',Arial,sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.lineJoin = "round"; x.lineWidth = 7; x.strokeStyle = "#0b5a14"; x.strokeText("LEADWAY PEACE FOUNDATION FOR HUMAN RIGHTS AID", 0, 0, 510); x.fillStyle = "#fff"; x.fillText("LEADWAY PEACE FOUNDATION FOR HUMAN RIGHTS AID", 0, 0, 510); x.restore();
+  k.tx("RC 7373969", W / 2, 354, 17, MD.g, 300);
+  k.fit(un, 548, 296, 76); k.tx("UNV 086037", 548, 352, 15, MD.g, 110);
+  k.rr(14, 372, 94, 548, 18, "#0b7a1b"); k.rr(18, 376, 86, 540, 15, "#fff");
+  const gr = x.createLinearGradient(22, 0, 100, 0); gr.addColorStop(0, "#27c408"); gr.addColorStop(.45, "#7dfa24"); gr.addColorStop(1, "#27c408");
+  k.rr(22, 380, 78, 532, 12, gr); k.rr(27, 385, 24, 522, 9, "rgba(255,255,255,.28)");
+  x.save(); x.translate(61, 646); x.rotate(-Math.PI / 2); x.font = "900 37px Impact,'Arial Black',Arial,sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.lineJoin = "round"; x.lineWidth = 7;
+  [["LEADWAY PEACE FOUNDATION", -21], ["FOR HUMAN RIGHTS AID", 21]].forEach(l => { x.strokeStyle = "#0b5a14"; x.strokeText(l[0], 0, l[1], 500); x.fillStyle = "#fff"; x.fillText(l[0], 0, l[1], 500) });
+  x.restore();
   x.fillStyle = MD.g; x.fillRect(CX - 124, 366, 248, 308);
   x.fillStyle = "#e9efe3"; x.fillRect(CX - 118, 372, 236, 296);
   if (pic) { const r = Math.max(236 / pic.width, 296 / pic.height), sw = 236 / r, sh = 296 / r; x.drawImage(pic, (pic.width - sw) / 2, (pic.height - sh) * .15, sw, sh, CX - 118, 372, 236, 296) }
-  k.stamp(seal, CX + 84, 636, 124, -.2);
-  k.tx(m.name || "", CX, 718, 34, MD.k, 540, 900);
-  k.rr(CX - 240, 732, 480, 44, 4, MD.r);
-  k.tx(m.position || "MEMBER", CX, 764, 26, "#fff", 440);
-  k.tx("ID NO", CX, 802, 17, MD.r);
-  k.tx(m.code, CX, 834, 30, MD.g, 520, 900);
-  k.tx("VALIDITY", CX, 868, 17, MD.r);
-  k.tx(m.valid ? "EXPIRES " + mdDay(m.valid) : "PENDING APPROVAL", CX, 898, 24, MD.k, 520);
+  k.stamp(seal, CX + 100, 680, 112, -.2);
+  k.tx(m.name || "", CX, 732, 34, MD.k, 540, 900);
+  k.rr(CX - 224, 746, 448, 42, 4, MD.r);
+  k.tx(m.position || "MEMBER", CX, 776, 24, "#fff", 410);
+  k.tx("ID NO", CX, 812, 16, MD.r);
+  k.tx(m.code, CX, 842, 28, MD.g, 480, 900);
+  k.tx("VALIDITY", CX, 874, 16, MD.r);
+  k.tx(m.valid ? "EXPIRES " + mdDay(m.valid) : "PENDING APPROVAL", CX, 902, 24, MD.k, 480);
   x.fillStyle = MD.g; x.fillRect(0, 934, W, 78);
   x.fillStyle = MD.l; x.fillRect(0, 934, W, 8);
   k.tx("WORKING TO SERVE HUMANITY", W / 2, 986, 28, "#fff", 600);
   x = b.getContext("2d"); k = mdKit(x);
   x.fillStyle = "#fff"; x.fillRect(0, 0, W, H);
-  k.fit(logo, W / 2, 520, 520, .07);
+  k.fit(logo, W / 2, 520, 520, .14);
   x.fillStyle = MD.l; x.fillRect(0, 0, W, 180);
   k.tx("LPFHRA GLOBAL", W / 2, 74, 50, MD.k, 600, 900);
   k.tx("REG. 7373969", W / 2, 112, 24, MD.k);
@@ -80,6 +84,8 @@ async function drawId(f, b, m) {
   let y = 322;
   x.textAlign = "left"; x.fillStyle = MD.k; x.font = "400 21px Arial,sans-serif";
   ["1. The person whose photograph appears overleaf is a member of LPFHRA.", "2. Please give them assistance in discharging their duties.", "3. Our aim is to promote peace and human rights activities.", "4. We defend fundamental rights and civil liberties under the Universal Declaration of Human Rights.", "5. This card gives no police, judicial or government powers.", "6. If found, return to our office or the nearest police station."].forEach(t => { y = mdWrap(x, t, 46, y, 550, 27) + 41 });
+  const bt = Math.min(y - 14, 650);
+  k.bar(m.code, 60, bt, 520, 62); k.tx(m.code, W / 2, bt + 90, 18, MD.k, 520, 700);
   k.rr(46, 744, 548, 3, 1, MD.l);
   k.qr(m.code, 62, 776, 132);
   k.tx("Scan to verify", 128, 934, 17, MD.k, 150);
@@ -91,13 +97,13 @@ async function drawId(f, b, m) {
 }
 async function drawMemCert(c, m) {
   const W = c.width = 1400, H = c.height = 1040, x = c.getContext("2d"), k = mdKit(x);
-  const [logo, un, sign, seal, pic, cac] = await mdAll("");
+  const [logo, un, sign, seal, pic] = await mdAll("");
   const serif = "Georgia,serif";
   x.fillStyle = "#fff"; x.fillRect(0, 0, W, H);
   k.poly(MD.g, [[0, 0], [330, 0], [0, 330]]); k.poly(MD.r, [[350, 0], [420, 0], [0, 420], [0, 350]]); k.poly(MD.l, [[440, 0], [490, 0], [0, 490], [0, 440]]);
   k.poly(MD.g, [[W, H], [W - 330, H], [W, H - 330]]); k.poly(MD.r, [[W - 350, H], [W - 420, H], [W, H - 420], [W, H - 350]]); k.poly(MD.l, [[W - 440, H], [W - 490, H], [W, H - 490], [W, H - 440]]);
   x.fillStyle = "#fff"; x.fillRect(44, 44, W - 88, H - 88);
-  k.fit(logo, W / 2, 540, 600, .07);
+  k.fit(logo, W / 2, 540, 600, .13);
   x.strokeStyle = MD.l; x.lineWidth = 12; x.strokeRect(54, 54, W - 108, H - 108);
   x.strokeStyle = "#b8932f"; x.lineWidth = 3; x.strokeRect(72, 72, W - 144, H - 144);
   k.tx("LEADWAY PEACE FOUNDATION FOR HUMAN RIGHTS AID", W / 2, 146, 48, MD.g, 1150, 900);
@@ -106,7 +112,7 @@ async function drawMemCert(c, m) {
   k.tx("leadwayhumanrights@gmail.com  |  leadwayhumanrights.com.ng", W / 2, 262, 23, MD.r, 800);
   k.fit(logo, 220, 292, 170); k.fit(un, 1180, 280, 140);
   k.tx("UNV 086037", 1180, 380, 22, MD.g);
-  k.fit(cac, 220, 440, 84); k.tx("RC 7373969", 220, 500, 22, MD.g);
+  k.tx("RC 7373969", 220, 404, 24, MD.g, 220);
   k.tx("HUMAN RIGHTS", W / 2, 346, 82, MD.k, 800, 900);
   k.tx(m.position ? "Certificate of Appointment" : "Certificate of Membership", W / 2, 400, 44, MD.r, 800, 700, serif);
   k.tx("This certificate is proudly presented to", W / 2, 444, 28, MD.k, 800, 400, serif);
@@ -126,9 +132,9 @@ async function drawMemCert(c, m) {
 }
 async function drawAgreement(c, m) {
   const W = c.width = 1000, H = c.height = 1414, x = c.getContext("2d"), k = mdKit(x);
-  const [logo, un, sign, seal, pic, cac] = await mdAll(m.photo);
+  const [logo, un, sign, seal, pic] = await mdAll(m.photo);
   x.fillStyle = "#fff"; x.fillRect(0, 0, W, H);
-  k.fit(logo, W / 2, H / 2, 640, .07);
+  k.fit(logo, W / 2, H / 2, 640, .13);
   x.strokeStyle = MD.g; x.lineWidth = 6; x.strokeRect(24, 24, W - 48, H - 48);
   x.fillStyle = MD.g; x.fillRect(24, 24, W - 48, 210);
   x.fillStyle = MD.l; x.fillRect(24, 234, W - 48, 8);
