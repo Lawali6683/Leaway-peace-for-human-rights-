@@ -37,7 +37,7 @@ function mdKit(x) {
   return { fit, tx, poly, rr, qr, line, sig, stamp, bar };
 }
 async function drawId(f, b, m) {
-  const W = 640, H = 1012, CX = 376;
+  const W = 640, H = 1012, CX = 320;
   f.width = b.width = W; f.height = b.height = H;
   const [logo, un, sign, seal, pic] = await mdAll(m.photo);
   let x = f.getContext("2d"), k = mdKit(x);
@@ -53,21 +53,20 @@ async function drawId(f, b, m) {
   k.fit(logo, W / 2, 258, 142);
   k.tx("RC 7373969", W / 2, 354, 17, MD.g, 300);
   k.fit(un, 548, 296, 76); k.tx("UNV 086037", 548, 352, 15, MD.g, 110);
-  k.rr(14, 372, 94, 548, 18, "#0b7a1b"); k.rr(18, 376, 86, 540, 15, "#fff");
-  const gr = x.createLinearGradient(22, 0, 100, 0); gr.addColorStop(0, "#27c408"); gr.addColorStop(.45, "#7dfa24"); gr.addColorStop(1, "#27c408");
-  k.rr(22, 380, 78, 532, 12, gr); k.rr(27, 385, 24, 522, 9, "rgba(255,255,255,.28)");
-  x.save(); x.translate(61, 646); x.rotate(-Math.PI / 2); x.font = "900 37px Impact,'Arial Black',Arial,sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.lineJoin = "round"; x.lineWidth = 7;
-  [["LEADWAY PEACE FOUNDATION", -21], ["FOR HUMAN RIGHTS AID", 21]].forEach(l => { x.strokeStyle = "#0b5a14"; x.strokeText(l[0], 0, l[1], 500); x.fillStyle = "#fff"; x.fillText(l[0], 0, l[1], 500) });
-  x.restore();
+  k.rr(14, 372, 56, 548, 14, "#0b7a1b"); k.rr(17, 375, 50, 542, 12, "#fff");
+  const gr = x.createLinearGradient(20, 0, 64, 0); gr.addColorStop(0, "#27c408"); gr.addColorStop(.45, "#7dfa24"); gr.addColorStop(1, "#27c408");
+  k.rr(20, 378, 44, 536, 10, gr); k.rr(24, 382, 14, 528, 6, "rgba(255,255,255,.3)");
+  x.save(); x.translate(43, 646); x.rotate(-Math.PI / 2); x.font = "900 27px Impact,'Arial Black',Arial,sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.lineJoin = "round"; x.lineWidth = 6; x.strokeStyle = "#0b5a14";
+  x.strokeText("LEADWAY PEACE FOUNDATION FOR HUMAN RIGHTS AID", 0, 0, 515); x.fillStyle = "#fff"; x.fillText("LEADWAY PEACE FOUNDATION FOR HUMAN RIGHTS AID", 0, 0, 515); x.restore();
   x.fillStyle = MD.g; x.fillRect(CX - 124, 366, 248, 308);
   x.fillStyle = "#e9efe3"; x.fillRect(CX - 118, 372, 236, 296);
   if (pic) { const r = Math.max(236 / pic.width, 296 / pic.height), sw = 236 / r, sh = 296 / r; x.drawImage(pic, (pic.width - sw) / 2, (pic.height - sh) * .15, sw, sh, CX - 118, 372, 236, 296) }
   k.stamp(seal, CX + 100, 680, 112, -.2);
-  k.tx(m.name || "", CX, 732, 34, MD.k, 540, 900);
+  k.tx(m.name || "", CX, 732, 34, MD.k, 470, 900);
   k.rr(CX - 224, 746, 448, 42, 4, MD.r);
   k.tx(m.position || "MEMBER", CX, 776, 24, "#fff", 410);
   k.tx("ID NO", CX, 812, 16, MD.r);
-  k.tx(m.code, CX, 842, 28, MD.g, 480, 900);
+  k.tx(m.code, CX, 842, 28, MD.g, 470, 900);
   k.tx("VALIDITY", CX, 874, 16, MD.r);
   k.tx(m.valid ? "EXPIRES " + mdDay(m.valid) : "PENDING APPROVAL", CX, 902, 24, MD.k, 480);
   x.fillStyle = MD.g; x.fillRect(0, 934, W, 78);
@@ -188,12 +187,12 @@ done = async function (m) {
   A.innerHTML = `<div class="win y"><h2>\u2705 Registration received</h2><p>Your member code is</p><p class="scr">${esc(m.code)}</p></div><p class="nt">This member is active.</p><p id="ds"></p>
 <details class="ed"><summary>Correct a mistake</summary>${L("Full name", IN("en", ""))}${L("Phone", IN("ep", "", "tel"))}${L("Address", IN("ea", ""))}${L("New photo (optional)", `<input id="ef" type="file" accept="image/*">`)}<button type="button" class="go" id="es">Save changes</button><p class="er" id="em2"></p></details>
 <p id="ld"><span class="spin"></span>Loading...</p><canvas id="f1" class="idc tall"></canvas><canvas id="b1" class="idc tall"></canvas><canvas id="c1" class="idc"></canvas><canvas id="a1" class="idc"></canvas>
-<div class="acts"><button id="d1">ID card (PDF)</button><button id="d2">Certificate (PDF)</button><button id="d3">Agreement (PDF)</button><button id="se">Send to my email</button><button id="again">Register another member</button></div><p class="er" id="sr"></p><p><a href="index.html">Back to home</a></p>`;
+<div class="acts"><button id="d1">ID card (PDF)</button><button id="d2">Certificate (PDF)</button><button id="d3">Agreement (PDF)</button><button id="se">Send to my email</button><button id="sh">Open Gmail / email app</button><button id="again">Register another member</button></div><p class="er" id="sr"></p><p><a href="index.html">Back to home</a></p>`;
   $("#en").value = m.name; $("#ep").value = m.phone; $("#ea").value = m.address;
   $("#again").onclick = () => { photo = ""; docs = []; docB64 = ""; scrollTo(0, 0); form() };
   const cv = ["#f1", "#b1", "#c1", "#a1"].map(s => $(s));
   const files = () => [["ID-CARD", [cv[0], cv[1]], 153], ["CERTIFICATE", [cv[2]], 600], ["AGREEMENT", [cv[3]], 420]].map(p => [who + "-" + p[0] + ".pdf", makePdf(p[1], p[2])]);
-  const btn = ["#d1", "#d2", "#d3", "#se"].map(s => $(s));
+  const btn = ["#d1", "#d2", "#d3", "#se", "#sh"].map(s => $(s));
   const jobs = [
     ["ID card", [cv[0], cv[1]], async () => { if (!(await mdImg(m.photo))) throw new Error("The member photo could not be loaded"); await drawId(cv[0], cv[1], m) }],
     ["Certificate", [cv[2]], () => drawMemCert(cv[2], m)],
@@ -203,7 +202,7 @@ done = async function (m) {
   const ready = [false, false, false];
   const run = async i => {
     const [name, list, make] = jobs[i];
-    ready[i] = false; btn[i].disabled = btn[3].disabled = true;
+    ready[i] = false; btn[i].disabled = btn[3].disabled = btn[4].disabled = true;
     list.forEach(c => c.hidden = true);
     note[i].className = "ls";
     note[i].innerHTML = `<span class="spin"></span>Preparing ${name}...`;
@@ -219,7 +218,7 @@ done = async function (m) {
       note[i].querySelector("button").onclick = () => run(i);
     }
     clearTimeout(timer);
-    btn[3].disabled = !ready.every(Boolean);
+    btn[3].disabled = btn[4].disabled = !ready.every(Boolean);
   };
   const draw = () => { $("#ld").textContent = ""; return Promise.all(jobs.map((j, i) => run(i))) };
   btn.slice(0, 3).forEach((b, i) => b.onclick = () => { const p = files()[i]; saveBlob(p[1], p[0]) });
@@ -230,8 +229,19 @@ done = async function (m) {
       for (const p of files()) out.push({ name: p[0], content: await b64(p[1]) });
       const r = await fetch("/api/email", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "docs", code: m.code, email: m.email, files: out }) });
       const d = await r.json();
-      sr.textContent = r.ok ? "Sent. Please check your inbox and spam folder." : (d.error || "Could not send.");
+      sr.textContent = r.ok ? "Sent to " + m.email + ". Please check your inbox and spam folder." : (d.error || "Could not send.") + (d.detail ? " (" + d.detail + ")" : "") + " You can use the Open Gmail button instead.";
     } catch (z) { sr.textContent = "Could not send. Please try again." }
+  };
+  btn[4].onclick = async () => {
+    const sr = $("#sr"), subject = "LPFHRA member documents: " + m.name + " (" + m.code + ")";
+    const body = "Dear " + m.name + ",\n\nYour LPFHRA ID card, certificate and membership agreement are attached.\nMember code: " + m.code + "\n\nLPFHRA - Justice, Peace, Human Rights for All";
+    sr.textContent = "Opening...";
+    try {
+      const fl = files().map(p => new File([p[1]], p[0], { type: "application/pdf" }));
+      if (navigator.canShare && navigator.canShare({ files: fl })) { await navigator.share({ files: fl, title: subject, text: body }); sr.textContent = "Choose Gmail from the list and send it to " + m.email + "."; return }
+    } catch (z) { if (z && z.name === "AbortError") { sr.textContent = ""; return } }
+    location.href = "mailto:" + m.email + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body + "\n\n(Please attach the three PDF files you downloaded.)");
+    sr.textContent = "Your email app was opened. Attach the three downloaded PDF files.";
   };
   $("#es").onclick = async () => {
     const msg = $("#em2"); msg.textContent = "Saving...";
