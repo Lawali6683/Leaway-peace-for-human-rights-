@@ -234,14 +234,25 @@ done = async function (m) {
   };
   btn[4].onclick = async () => {
     const sr = $("#sr"), subject = "LPFHRA member documents: " + m.name + " (" + m.code + ")";
+    sr.textContent = "Preparing the email...";
+    const open = (to, text) => { location.href = "mailto:" + to + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(text); sr.textContent = "Your email app was opened for " + to + "." };
+    try {
+      const out = [];
+      for (const p of files()) out.push({ name: p[0], content: await b64(p[1]) });
+      const r = await fetch("/api/links", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: m.code, files: out }) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || "failed");
+      const label = { "ID-CARD": "ID card", CERTIFICATE: "Certificate", AGREEMENT: "Membership agreement" };
+      const list = d.links.map(l => (Object.keys(label).filter(k => l.name.includes(k)).map(k => label[k])[0] || "Document") + ":\n" + l.url).join("\n\n");
+      open(d.email || m.email, "Dear " + m.name + ",\n\nYour LPFHRA documents are ready. Open each link to download your PDF. The links work for 7 days.\n\n" + list + "\n\nMember code: " + m.code + "\n\nLPFHRA - Justice, Peace, Human Rights for All");
+      return;
+    } catch (z) { sr.textContent = "Could not prepare the links (" + (z.message || z) + "). Trying another way..." }
     const body = "Dear " + m.name + ",\n\nYour LPFHRA ID card, certificate and membership agreement are attached.\nMember code: " + m.code + "\n\nLPFHRA - Justice, Peace, Human Rights for All";
-    sr.textContent = "Opening...";
     try {
       const fl = files().map(p => new File([p[1]], p[0], { type: "application/pdf" }));
-      if (navigator.canShare && navigator.canShare({ files: fl })) { await navigator.share({ files: fl, title: subject, text: body }); sr.textContent = "Choose Gmail from the list and send it to " + m.email + "."; return }
+      if (navigator.canShare && navigator.canShare({ files: fl })) { await navigator.share({ files: fl, title: subject, text: body }); sr.textContent = "Choose Gmail and send it to " + m.email + "."; return }
     } catch (z) { if (z && z.name === "AbortError") { sr.textContent = ""; return } }
-    location.href = "mailto:" + m.email + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body + "\n\n(Please attach the three PDF files you downloaded.)");
-    sr.textContent = "Your email app was opened. Attach the three downloaded PDF files.";
+    open(m.email, body + "\n\n(Please attach the three PDF files you downloaded.)");
   };
   $("#es").onclick = async () => {
     const msg = $("#em2"); msg.textContent = "Saving...";
