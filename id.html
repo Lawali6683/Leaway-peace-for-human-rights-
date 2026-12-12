@@ -7,15 +7,21 @@
 <title>Verify ID card | LPFHRA</title>
 <link rel="stylesheet" href="index.css">
 <link rel="stylesheet" href="lean.css">
+<style>
+.idc{display:block;width:100%;height:auto;margin:16px auto}
+.idc.tall{max-width:340px}
+.idc[hidden]{display:none}
+.st8{margin:16px 0;font:600 .95rem system-ui,sans-serif;color:#0b4a2e}
+.spin{display:inline-block;width:18px;height:18px;vertical-align:-4px;margin-right:8px;border:3px solid #8dc63f55;border-top-color:#0b4a2e;border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
 </head>
 <body>
 <header id="h"></header>
 <main id="app"></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="index.js"></script>
-<script src="certdraw.js"></script>
-<script src="idcard.js"></script>
-<script src="memdocs.js"></script>
-<script src="id.js"></script>
+<script src="memdone.js?v=11"></script>
+<script src="id.js?v=2"></script>
 </body>
 </html>
