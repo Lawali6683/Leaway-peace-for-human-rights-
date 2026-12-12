@@ -170,6 +170,7 @@ async function drawAgreement(c, m) {
   k.tx("Amb. Lawal Haruna Gusau, National President", 770, by + 58, 16, MD.k, 340, 400);
 }
 
+if (typeof form === "function" && typeof done === "function") {
 A.addEventListener("input", e => {
   const t = e.target;
   if (!t.matches("textarea,input:not([type]),input[type=text]") || t.id === "hp" || t.closest("#lf")) return;
@@ -271,3 +272,4 @@ done = async function (m) {
   try { const v = await (await fetch("/api/member?code=" + encodeURIComponent(m.code))).json(); m.valid = v.valid_until || null } catch (z) { }
   await draw();
 };
+}
