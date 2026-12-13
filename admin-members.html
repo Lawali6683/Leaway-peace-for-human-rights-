@@ -29,8 +29,8 @@
 .st-suspended{background:#fdecec;color:#a52a1d}
 .st-deceased{background:#eceeed;color:#454f49}
 .am-sheet{position:fixed;inset:0;z-index:100;background:rgba(10,20,15,.62);display:flex;align-items:flex-end;justify-content:center}
-.am-panel{position:relative;width:100%;max-width:780px;max-height:94vh;overflow-y:auto;background:#f7f5ec;border-radius:26px 26px 0 0;padding:16px 16px 40px}
-.am-x{position:sticky;top:0;float:right;z-index:3;width:46px;height:46px;padding:0;border-radius:50%;background:#fff!important;color:#000!important;border:1px solid #d6dccf;font-size:1.15rem;box-shadow:0 4px 12px #0003}
+.am-panel{position:relative;width:100%;max-width:780px;max-height:94vh;max-height:calc(100dvh - 6px);overflow-y:auto;background:#f7f5ec;border-radius:26px 26px 0 0;padding:68px 16px 40px;overscroll-behavior:contain}
+.am-x{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(12px,calc((100vw - 780px) / 2 + 12px));z-index:5;width:48px;height:48px;padding:0;margin:0;border-radius:50%;background:#fff!important;color:#000!important;border:2px solid #0b4a2e;font-size:1.2rem;line-height:1;box-shadow:0 4px 14px #0004}
 .am-head{display:flex;align-items:center;gap:16px;margin:4px 0 16px}
 .am-ph{flex:none;width:96px;height:120px;border-radius:16px;object-fit:cover;object-position:top;background:#e9efe3;border:3px solid #0b4a2e}
 .am-head h2{margin:0 0 4px;font-size:1.3rem}
@@ -70,6 +70,6 @@
 <script src="index.js"></script>
 <script src="pdfmake.js"></script>
 <script src="memdone.js?v=11"></script>
-<script type="module" src="admin-members.js?v=4"></script>
+<script type="module" src="admin-members.js?v=5"></script>
 </body>
 </html>
