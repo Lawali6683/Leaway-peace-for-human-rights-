@@ -112,17 +112,17 @@ async function drawMemCert(c, m) {
   k.fit(logo, 220, 292, 170); k.fit(un, 1180, 280, 140);
   k.tx("UNV 086037", 1180, 380, 22, MD.g);
   k.tx("RC 7373969", 220, 404, 24, MD.g, 220);
-  k.tx("HUMAN RIGHTS", W / 2, 346, 82, MD.k, 800, 900);
-  k.tx(m.position ? "Certificate of Appointment" : "Certificate of Membership", W / 2, 400, 44, MD.r, 800, 700, serif);
-  k.tx("This certificate is proudly presented to", W / 2, 444, 28, MD.k, 800, 400, serif);
-  k.tx(m.name || "", W / 2, 524, 66, MD.g, 1050, 900);
-  k.line(250, W - 250, 544);
-  k.tx(m.position || "MEMBER", W / 2, 596, 40, MD.k, 1000, 900);
-  ["Having fulfilled the conditions of membership and undertaken to subscribe to the Code of Ethics", "and the Rules and Practices of the Organization, has been recorded as an Affiliated Member."].forEach((t, i) => k.tx(t, W / 2, 646 + i * 36, 26, MD.k, 1150, 400, serif));
-  k.tx("ID NO: " + m.code, W / 2, 726, 30, MD.g, 900);
-  k.tx(m.valid ? "VALID UNTIL " + mdDay(m.valid) : "PENDING CONFIRMATION BY LPFHRA", W / 2, 762, 24, m.valid ? MD.g : MD.r, 900);
-  k.tx("Congratulations", W / 2, 806, 44, MD.r, 600, 700, serif);
-  k.qr(m.code, 656, 822, 88);
+  k.tx("HUMAN RIGHTS", W / 2, 340, 78, MD.k, 800, 900);
+  k.tx(m.position ? "Certificate of Appointment" : "Certificate of Membership", W / 2, 404, 44, MD.r, 800, 700, serif);
+  k.tx("This certificate is proudly presented to", W / 2, 450, 28, MD.k, 800, 400, serif);
+  k.tx(m.name || "", W / 2, 530, 66, MD.g, 1050, 900);
+  k.line(250, W - 250, 550);
+  k.tx(m.position || "MEMBER", W / 2, 602, 40, MD.k, 1000, 900);
+  ["Having fulfilled the conditions of membership and undertaken to subscribe to the Code of Ethics", "and the Rules and Practices of the Organization, has been recorded as an Affiliated Member."].forEach((t, i) => k.tx(t, W / 2, 652 + i * 36, 26, MD.k, 1150, 400, serif));
+  k.tx("ID NO: " + m.code, W / 2, 738, 30, MD.g, 900);
+  k.tx(m.valid ? "VALID UNTIL " + mdDay(m.valid) : "PENDING CONFIRMATION BY LPFHRA", W / 2, 768, 24, m.valid ? MD.g : MD.r, 900);
+  k.tx("Congratulations", W / 2, 830, 44, MD.r, 600, 700, serif);
+  k.qr(m.code, 658, 850, 80);
   k.stamp(seal, 540, 880, 150, -.15);
   k.tx(mdDay(m.date || Date.now()), 290, 896, 28); k.line(150, 430, 905); k.tx("Date", 290, 936, 24);
   k.sig(sign, 1110, 905, 90); k.line(960, 1260, 905);
@@ -130,7 +130,7 @@ async function drawMemCert(c, m) {
   k.tx("Amb. Lawal Haruna Gusau, National President", 1110, 960, 18, MD.k, 340, 400);
 }
 async function drawAgreement(c, m) {
-  const W = c.width = 1000, H = c.height = 1414, x = c.getContext("2d"), k = mdKit(x);
+  const W = c.width = 1000, H = c.height = 1500, x = c.getContext("2d"), k = mdKit(x);
   const [logo, un, sign, seal, pic] = await mdAll(m.photo);
   x.fillStyle = "#fff"; x.fillRect(0, 0, W, H);
   k.fit(logo, W / 2, H / 2, 640, .13);
@@ -160,12 +160,12 @@ async function drawAgreement(c, m) {
   P("Suspension", 1);
   P("13. Membership may be suspended or ended if this agreement is broken.");
   P("I have read and understood this agreement and I agree to follow it.", 1);
-  const by = Math.max(y + 70, 1220);
-  k.line(70, 400, by); k.line(70, 400, by + 80);
+  const by = Math.max(y + 90, 1250);
+  k.line(70, 400, by); k.line(70, 400, by + 64);
   x.textAlign = "left"; x.font = "400 19px Arial"; x.fillStyle = MD.k;
-  x.fillText("Member signature: " + m.name, 70, by + 30, 340); x.fillText("Date", 70, by + 110);
+  x.fillText("Member signature: " + m.name, 70, by + 30, 340); x.fillText("Date", 70, by + 90);
   k.sig(sign, 790, by, 84); k.line(590, 950, by);
-  k.stamp(seal, 690, by - 20, 140, -.15);
+  k.stamp(seal, 700, by - 44, 112, -.15);
   k.tx("Authorized Signature", 770, by + 32, 20, MD.k, 340);
   k.tx("Amb. Lawal Haruna Gusau, National President", 770, by + 58, 16, MD.k, 340, 400);
 }
